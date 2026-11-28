@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="shortcut icon" href="img/favicon.png" type="image/x-icon" />
+    <link rel="stylesheet" href="css/style.css" />
+    <title>Productivity mastery</title>
+  </head>
+  <body>
+    <div class="modalW hidden">
+      <div style="opacity: 0" class="dropdown f45">
+        <div style="position: absolute; right: 67px; padding-top: 20px">
+          <div class="overflow">
+            <div class="reminderSection"></div>
+            <div class="dropper" style="display: flex; align-items: center">
+              <input type="text" class="dropper" />
+              <div class="dropperBtn"><span>+</span></div>
+            </div>
+          </div>
+        </div>
+        <img draggable="false" src="img/dropdown.svg" />
+      </div>
+    </div>
+    <!--! Main -->
+    <div class="PAGE">
+      <div class="star">
+        <h1
+          style="
+            transform: rotate(90deg);
+            font-size: 45px;
+            position: relative;
+            z-index: 20;
+            text-align: center;
+            user-select: none;
+          "
+        >
+          S
+        </h1>
+      </div>
+      <h1 style="font-size: 45px; text-align: center">
+        Mastery season: <span style="color: green">OMEGA</span>
+      </h1>
+      <div class="align">
+        <div class="folder smth">Your actions</div>
+        <div class="folder roadMap">
+          Roadmap
+          <svg
+            style="transform: scale(0.7)"
+            width="117"
+            height="120"
+            viewBox="0 0 117 120"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <path
+              d="M89.311 7.55466C89.3116 5.55161 88.5148 3.63037 87.0958 2.2136C85.6769 0.796821 83.7521 0.000567419 81.7449 3.02734e-07C80.751 -0.000280505 79.7668 0.194793 78.8484 0.574084C77.9301 0.953374 77.0956 1.50945 76.3926 2.21057C74.9729 3.62654 74.175 5.54733 74.1744 7.55038C74.1744 11.7201 81.7427 25.7988 81.7427 25.7988C81.7427 25.7988 89.311 11.7244 89.311 7.55466ZM78.1257 7.55466C78.1087 7.0705 78.1896 6.58788 78.3634 6.13556C78.5373 5.68324 78.8007 5.27048 79.1378 4.92187C79.4749 4.57326 79.8789 4.29595 80.3257 4.10644C80.7725 3.91694 81.2529 3.81913 81.7384 3.81884C82.2238 3.81856 82.7044 3.9158 83.1514 4.10477C83.5984 4.29375 84.0027 4.57059 84.3403 4.91879C84.6778 5.267 84.9416 5.67945 85.116 6.13157C85.2904 6.58368 85.3719 7.0662 85.3554 7.55038C85.3237 8.48563 84.9293 9.37204 84.2553 10.0227C83.5813 10.6733 82.6804 11.0372 81.7427 11.0378C80.8049 11.0383 79.9036 10.6754 79.2288 10.0256C78.554 9.37581 78.1585 8.48987 78.1257 7.55466ZM98.2807 70.6777C95.8808 70.6777 93.5794 70.8787 91.4667 71.2037L37.5072 51.3516C38.3643 50.5818 38.8443 49.7265 38.8443 48.8284C38.8338 48.3549 38.7041 47.8916 38.4672 47.4812L74.5087 37.9102C76.4801 38.4961 78.8928 38.851 81.5627 38.851C88.0768 38.851 93.348 36.7811 93.348 34.2237C93.348 31.6577 88.0768 29.5921 81.5627 29.5921C75.0487 29.5921 69.7774 31.6663 69.7774 34.2237C69.7832 34.5231 69.8603 34.811 70.0089 35.0876L32.3474 43.7563C29.1906 42.8631 25.9217 42.4267 22.6406 42.4605C13.6966 42.4605 6.44119 45.313 6.44119 48.8327C6.44119 52.3523 13.6966 55.2048 22.6406 55.2048C25.1005 55.2048 27.3976 54.9696 29.4889 54.5847L80.8728 75.3948C80.0585 76.2159 79.5614 77.1054 79.5614 78.0591C79.5614 78.8717 79.9728 79.6158 80.5728 80.3386L27.2004 100.272C26.5262 100.246 25.8448 100.232 25.1562 100.229C11.271 100.229 0 104.66 0 110.108C0 115.569 11.271 120 25.1562 120C39.0414 120 50.3124 115.578 50.3124 110.112C50.3124 109.172 49.9567 108.265 49.3268 107.405L93.3223 85.107C94.908 85.2781 96.5493 85.385 98.2721 85.385C108.613 85.385 117 82.092 117 78.0164C117 73.9792 108.613 70.6777 98.2721 70.6777H98.2807Z"
+              fill="white"
+            />
+          </svg>
+        </div>
+      </div>
+      <div class="preTimer">
+        <h1 class="timer">Time remaining:</h1>
+        <div class="timer">
+          <h2 class="seasonEnds" style="text-align: center">???</h2>
+        </div>
+      </div>
+    </div>
+    <!--! MakeSMTH -->
+    <div class="PAGE hidden">
+      <div class="headerSMTH">
+        <div class="backBtn">
+          <svg
+            width="31"
+            height="40"
+            viewBox="0 0 43 57"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <path
+              d="M43 54.1483V2.84682C42.9984 2.32742 42.854 1.8183 42.5825 1.37426C42.311 0.930214 41.9226 0.568066 41.4591 0.326797C40.9957 0.0855255 40.4747 -0.0257301 39.9522 0.00500107C39.4298 0.0357361 38.9257 0.207291 38.4942 0.501209L1.16092 26.1519C-0.386973 27.215 -0.386973 29.7744 1.16092 30.8403L38.4942 56.4911C38.9248 56.788 39.4291 56.9621 39.9524 56.9945C40.4758 57.0269 40.998 56.9163 41.4625 56.6748C41.9269 56.4334 42.3158 56.0702 42.5869 55.6247C42.8579 55.1793 43.0008 54.6687 43 54.1483Z"
+              fill="black"
+            />
+          </svg>
+        </div>
+        <div class="modeSection start_season hidden">
+          <div class="modes sel">+</div>
+          <div class="modes punishment">-</div>
+        </div>
+        <div class="opt start_season hidden">
+          <div class="dropdown-line"></div>
+          <div class="dropdown-line"></div>
+          <div class="dropdown-line"></div>
+        </div>
+      </div>
+      <div class="mainSMTH">
+        <h1
+          class="finish_season"
+          style="color: red; font-size: 50px; text-align: center"
+        >
+          Season hasn’t <br />started yet
+        </h1>
+        <div
+          class="start_season hidden"
+          style="
+            display: flex;
+            align-items: center;
+            width: 100%;
+            justify-content: center;
+            gap: 2%;
+            margin-bottom: 50px;
+          "
+        >
+          <div
+            style="display: flex; flex-direction: column; align-items: center"
+          >
+            <input id="Title" class="title" type="text" placeholder="Title" />
+            <div>
+              <input
+                type="number"
+                class="rate"
+                id="Rate"
+                placeholder="Your rate"
+              />
+              <h2 class="xp">XP</h2>
+            </div>
+          </div>
+          <textarea placeholder="Write your details..." id="Details"></textarea>
+        </div>
+      </div>
+      <div class="start_season hidden" style="position: absolute; bottom: 50px">
+        <button class="SMTHbtn">Complete</button>
+      </div>
+    </div>
+    <!--! Roadmap -->
+    <div class="PAGE hidden leagueMenu">
+      <canvas></canvas>
+      <div
+        style="
+          position: absolute;
+          display: flex;
+          width: 200px;
+          justify-content: space-between;
+          top: 0;
+          z-index: 35;
+        "
+      >
+        <div class="temp_btn">+</div>
+        <div class="temp_btn">-</div>
+      </div>
+      <div class="headerRoadmap">
+        <div class="backBtn">
+          <svg
+            width="31"
+            height="40"
+            viewBox="0 0 43 57"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <path
+              d="M43 54.1483V2.84682C42.9984 2.32742 42.854 1.8183 42.5825 1.37426C42.311 0.930214 41.9226 0.568066 41.4591 0.326797C40.9957 0.0855255 40.4747 -0.0257301 39.9522 0.00500107C39.4298 0.0357361 38.9257 0.207291 38.4942 0.501209L1.16092 26.1519C-0.386973 27.215 -0.386973 29.7744 1.16092 30.8403L38.4942 56.4911C38.9248 56.788 39.4291 56.9621 39.9524 56.9945C40.4758 57.0269 40.998 56.9163 41.4625 56.6748C41.9269 56.4334 42.3158 56.0702 42.5869 55.6247C42.8579 55.1793 43.0008 54.6687 43 54.1483Z"
+              fill="black"
+            />
+          </svg>
+        </div>
+        <div class="roadmapText">
+          <h1 class="comeback_text">OMEGA</h1>
+          <h1 style="transform: translateX(100px); width: 300px">
+            Ends in: <span class="seasonEnds">???</span>
+          </h1>
+        </div>
+      </div>
+      <div
+        style="
+          display: flex;
+          align-items: center;
+          flex-direction: column;
+          gap: 50px;
+          z-index: 5;
+        "
+      >
+        <div class="roadmapLogo">
+          <img
+          height="368px"
+          width="357px"
+            style="user-select: none"
+            class="roadMapIcon"
+            draggable="false"
+            src="img/ZERO_LOGO.png"
+          />
+        </div>
+        <button style="z-index: 5" class="roadMap">Start</button>
+        <div class="progressBar hidden start_season">
+          <div class="presentsArea">
+            <img
+              draggable="false"
+              style="left: -33px"
+              class="hidden_passive"
+              src="/img/present.png"
+            />
+            <img
+              draggable="false"
+              style="left: 80px"
+              class="hidden_passive"
+              src="/img/present.png"
+            />
+            <img
+              draggable="false"
+              style="left: 380px"
+              class="hidden_passive"
+              src="/img/present.png"
+            />
+            <img
+              draggable="false"
+              style="left: 480px"
+              class="hidden_passive"
+              src="/img/present.png"
+            />
+          </div>
+          <div class="markersArea">
+            <div class="marker"></div>
+            <div class="marker"></div>
+          </div>
+          <div class="filled"></div>
+          <div class="lost"></div>
+          <div class="resultsBoard">0</div>
+        </div>
+        <div class="underProgressBar hidden start_season">
+          <div style="margin-left: -95px;" class="leagueView hidden">←</div>
+          <h1 class="romanNumbers" style="z-index: 5">I</h1>
+          <h1 class="romanNumbers" style="position: relative; left: -40px">II</h1>
+          <h1 class="romanNumbers" style="position: relative; left: 90px">III</h1>
+          <h1 class="romanNumbers" style="z-index: 5">IV</h1>
+          <div style="margin-left: 760px;" class="leagueView hidden">→</div>
+          <h1 id='closed_omega' class="hidden">Your eyes are not ready for this yet.</h1>
+        </div>
+      </div>
+    </div>
+  </body>
+  <script src="js/canvas.js"></script>
+  <script src="js/main.js"></script>
+</html>

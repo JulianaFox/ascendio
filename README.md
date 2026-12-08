@@ -17,6 +17,6 @@ Ascendio is a remake of a personal project I started in 2024. I revisited it to 
 
 ## 🚀 Try it
 
-**Live demo** · https://julianafox.github.io/Ascendio/
+**Live demo** https://julianafox.github.io/Ascendio/
 
 Download the project and open [index.html](index.html) in your browser. Ascendio uses plain HTML, CSS, JavaScript, and Canvas. Progress and uploaded artwork are stored locally in your browser.

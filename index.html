@@ -1,55 +1,49 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="shortcut icon" href="img/favicon.png" type="image/x-icon" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="shortcut icon" href="branding/favicon.png" type="image/x-icon" />
     <link rel="stylesheet" href="css/style.css" />
-    <title>Productivity mastery</title>
+    <title>Ascendio</title>
+    <!-- Productivity mastery -->
   </head>
   <body>
-    <div class="modalW hidden">
-      <div style="opacity: 0" class="dropdown f45">
-        <div style="position: absolute; right: 67px; padding-top: 20px">
-          <div class="overflow">
-            <div class="reminderSection"></div>
-            <div class="dropper" style="display: flex; align-items: center">
-              <input type="text" class="dropper" />
-              <div class="dropperBtn"><span>+</span></div>
-            </div>
-          </div>
-        </div>
-        <img draggable="false" src="img/dropdown.svg" />
-      </div>
-    </div>
     <!--! Main -->
-    <div class="PAGE">
-      <div class="star">
-        <h1
-          style="
-            transform: rotate(90deg);
-            font-size: 45px;
-            position: relative;
-            z-index: 20;
-            text-align: center;
-            user-select: none;
-          "
-        >
-          S
-        </h1>
+    <div class="PAGE home-menu hidden">
+      <div class="home-actions">
+        <button class="history-trigger raised-button" type="button" aria-haspopup="dialog" aria-controls="history-dialog">
+          <span>History</span>
+          <img src="img/history_icon.svg" alt="" width="20" height="20">
+        </button>
+        <button class="home-save-trigger raised-button hidden" type="button" aria-haspopup="dialog" aria-controls="season-save-dialog">
+          <span class="save-icon" aria-hidden="true"></span> Save season
+        </button>
+        <button class="reset-trigger raised-button" type="button" aria-haspopup="dialog" aria-controls="reset-dialog">
+          Reset progress
+        </button>
       </div>
-      <h1 style="font-size: 45px; text-align: center">
-        Mastery season: <span style="color: green">OMEGA</span>
-      </h1>
-      <div class="align">
-        <div class="folder smth">Your actions</div>
-        <div class="folder roadMap">
-          Roadmap
+      <header class="home-season">
+        <p>Mastery season</p>
+        <div class="home-season-title">
+          <span aria-hidden="true">✦</span>
+          <h1 data-season-name></h1>
+          <span aria-hidden="true">✧</span>
+        </div>
+      </header>
+      <nav class="home-folders" aria-label="Main menu">
+        <button class="folder journal-link raised-button" type="button">
+          <span>Journal</span>
+          <img src="img/journal_icon.svg" alt="" width="81" height="89" />
+        </button>
+        <button class="folder roadMap raised-button" type="button">
+          <span>Roadmap</span>
           <svg
-            style="transform: scale(0.7)"
             width="117"
             height="120"
             viewBox="0 0 117 120"
             fill="none"
+            aria-hidden="true"
             xmlns="http://www.w3.org/2000/svg"
           >
             <path
@@ -57,186 +51,339 @@
               fill="white"
             />
           </svg>
-        </div>
-      </div>
-      <div class="preTimer">
-        <h1 class="timer">Time remaining:</h1>
-        <div class="timer">
-          <h2 class="seasonEnds" style="text-align: center">???</h2>
-        </div>
-      </div>
-    </div>
-    <!--! MakeSMTH -->
-    <div class="PAGE hidden">
-      <div class="headerSMTH">
-        <div class="backBtn">
+        </button>
+      </nav>
+      <div class="home-timer">
+        <div class="home-timer-heading">
           <svg
-            width="31"
-            height="40"
-            viewBox="0 0 43 57"
+            width="19"
+            height="19"
+            viewBox="0 0 24 24"
             fill="none"
-            xmlns="http://www.w3.org/2000/svg"
+            stroke="currentColor"
+            stroke-width="3"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
           >
             <path
-              d="M43 54.1483V2.84682C42.9984 2.32742 42.854 1.8183 42.5825 1.37426C42.311 0.930214 41.9226 0.568066 41.4591 0.326797C40.9957 0.0855255 40.4747 -0.0257301 39.9522 0.00500107C39.4298 0.0357361 38.9257 0.207291 38.4942 0.501209L1.16092 26.1519C-0.386973 27.215 -0.386973 29.7744 1.16092 30.8403L38.4942 56.4911C38.9248 56.788 39.4291 56.9621 39.9524 56.9945C40.4758 57.0269 40.998 56.9163 41.4625 56.6748C41.9269 56.4334 42.3158 56.0702 42.5869 55.6247C42.8579 55.1793 43.0008 54.6687 43 54.1483Z"
-              fill="black"
+              d="M6 3h12M6 21h12M7 3v3c0 2.5 2 4 5 6-3 2-5 3.5-5 6v3m10-18v3c0 2.5-2 4-5 6 3 2 5 3.5 5 6v3"
             />
           </svg>
+          <p id="home-timer-label">Season timer</p>
         </div>
-        <div class="modeSection start_season hidden">
-          <div class="modes sel">+</div>
-          <div class="modes punishment">-</div>
-        </div>
-        <div class="opt start_season hidden">
-          <div class="dropdown-line"></div>
-          <div class="dropdown-line"></div>
-          <div class="dropdown-line"></div>
+        <p class="home-timer-status">Season not started</p>
+        <div
+          class="home-countdown hidden"
+          role="timer"
+          aria-labelledby="home-timer-label"
+        >
+          <div><b>00</b><span>Days</span></div>
+          <div><b>00</b><span>Hours</span></div>
+          <div><b>00</b><span>Min</span></div>
+          <div><b>00</b><span>Sec</span></div>
         </div>
       </div>
-      <div class="mainSMTH">
-        <h1
-          class="finish_season"
-          style="color: red; font-size: 50px; text-align: center"
+      <button class="home-next-season season-action raised-button hidden" type="button">Begin a new season</button>
+      <dialog
+        id="history-dialog"
+        class="history-dialog"
+        aria-labelledby="history-title"
+      >
+        <div class="history-panel">
+          <header class="history-header">
+            <h2 id="history-title">History</h2>
+            <form method="dialog">
+              <button
+                class="history-close"
+                type="submit"
+                aria-label="Close History"
+                autofocus
+              >
+                ×
+              </button>
+            </form>
+          </header>
+          <p class="history-empty">No tasks saved yet.</p>
+          <ul class="history-list hidden" aria-label="Saved tasks"></ul>
+        </div>
+      </dialog>
+      <dialog
+        id="reset-dialog"
+        class="reset-dialog"
+        aria-labelledby="reset-title"
+        aria-describedby="reset-description"
+      >
+        <form method="dialog" class="reset-panel">
+          <h2 id="reset-title">Reset your progress?</h2>
+          <p id="reset-description">
+            This will permanently delete your season progress, journal entries,
+            notes, and all uploaded images.
+          </p>
+          <p class="reset-status" role="status"></p>
+          <div class="reset-actions">
+            <button type="submit" autofocus>Cancel</button>
+            <button class="reset-confirm raised-button" type="button">
+              Reset progress
+            </button>
+          </div>
+        </form>
+      </dialog>
+    </div>
+    <!-- !Journal -->
+    <div class="PAGE journal-page hidden">
+      <header class="journal-header">
+        <button class="backBtn journal-back raised-button" type="button">
+          <span class="back-icon" aria-hidden="true"></span>
+          Home
+        </button>
+        <h1>Journal</h1>
+        <button
+          class="notes-trigger raised-button"
+          type="button"
+          aria-haspopup="dialog"
+          aria-controls="notes-dialog"
         >
-          Season hasn’t <br />started yet
-        </h1>
-        <div
-          class="start_season hidden"
-          style="
-            display: flex;
-            align-items: center;
-            width: 100%;
-            justify-content: center;
-            gap: 2%;
-            margin-bottom: 50px;
-          "
-        >
-          <div
-            style="display: flex; flex-direction: column; align-items: center"
-          >
-            <input id="Title" class="title" type="text" placeholder="Title" />
-            <div>
+          Notes
+        </button>
+      </header>
+      <div class="journal-locked finish_season">
+        <p class="journal-season-message">Season not started</p>
+        <p class="journal-start-hint">Start a season in Roadmap to log XP.</p>
+      </div>
+      <form class="journal-form start_season hidden">
+        <fieldset class="journal-modes">
+          <legend>Entry type</legend>
+          <div class="journal-options">
+            <label class="journal-mode">
+              <input type="radio" name="journal-mode" value="+" checked />
+              <span aria-hidden="true">+</span> Good habit
+            </label>
+            <label class="journal-mode journal-mode-loss">
+              <input type="radio" name="journal-mode" value="-" />
+              <span aria-hidden="true">−</span> Setback
+            </label>
+          </div>
+        </fieldset>
+        <label class="journal-field">
+          <span>Title <span class="required">*</span></span>
+          <input
+            id="journal-title"
+            type="text"
+            placeholder="Went to the gym"
+            required
+          />
+        </label>
+        <label class="journal-field">
+          <span>Description</span>
+          <textarea
+            id="journal-description"
+            rows="3"
+            placeholder="How did it go?"
+          ></textarea>
+        </label>
+        <div class="journal-footer">
+          <label class="journal-field">
+            <span id="journal-xp-label">XP to gain</span>
+            <input
+              id="journal-xp"
+              type="number"
+              step="1"
+              aria-describedby="journal-xp-range"
+              required
+            />
+            <span id="journal-xp-range" aria-live="polite"></span>
+          </label>
+          <button class="journal-save raised-button" type="submit">
+            Save entry
+          </button>
+        </div>
+      </form>
+      <dialog
+        id="notes-dialog"
+        class="notes-dialog"
+        aria-labelledby="notes-title"
+      >
+        <div class="notes-panel">
+          <header class="notes-header">
+            <h2 id="notes-title">Notes</h2>
+            <form method="dialog">
+              <button
+                class="notes-close"
+                type="submit"
+                aria-label="Close Notes"
+              >
+                ×
+              </button>
+            </form>
+          </header>
+          <form class="notes-form">
+            <label class="journal-field">
+              <span>Task for later</span>
               <input
-                type="number"
-                class="rate"
-                id="Rate"
-                placeholder="Your rate"
+                id="note-text"
+                type="text"
+                placeholder="Pick up groceries"
+                required
+                autofocus
               />
-              <h2 class="xp">XP</h2>
+            </label>
+            <button class="notes-add raised-button" type="submit">Add</button>
+          </form>
+          <p class="notes-empty">No notes yet.</p>
+          <ul class="notes-list hidden" aria-label="Saved notes"></ul>
+        </div>
+      </dialog>
+      <p class="journal-toast" role="status"></p>
+    </div>
+    <section class="PAGE hidden leagueMenu" aria-labelledby="roadmap-title">
+      <canvas class="roadmap-pattern hidden" aria-hidden="true"></canvas>
+      <header class="headerRoadmap">
+        <button class="backBtn roadmap-back raised-button" type="button">
+          <span class="back-icon" aria-hidden="true"></span>
+          Home
+        </button>
+        <h1 class="roadmap-title" id="roadmap-title">Roadmap</h1>
+        <div class="roadmap-season">
+          <strong data-season-name></strong>
+          <p class="seasonEnds">Season not started</p>
+        </div>
+      </header>
+
+      <div class="roadmap-stage">
+        <div class="roadmap-rank">
+          <button class="leagueView raised-button hidden" type="button" aria-label="Previous rank" aria-keyshortcuts="ArrowLeft"><span aria-hidden="true"></span></button>
+          <div class="roadmapLogo" aria-live="polite">
+            <img class="roadMapIcon" src="ranks/zero_rank.png" alt="" draggable="false">
+            <h2 class="roadmap-rank-name">Zero</h2>
+          </div>
+          <button class="leagueView raised-button hidden" type="button" aria-label="Next rank" aria-keyshortcuts="ArrowRight"><span aria-hidden="true"></span></button>
+        </div>
+
+        <section class="roadmap-progress hidden" aria-label="Rank progress">
+          <div class="roadmap-progress-summary">
+            <span class="resultsBoard" tabindex="-1"></span>
+            <button class="roadmap-current-rank" type="button">
+              <img alt="" width="32" height="32">
+              <span></span>
+            </button>
+          </div>
+          <div class="roadmap-scale">
+            <div class="presentsArea" aria-label="Rewards"></div>
+            <div class="progressBar" role="progressbar" aria-label="XP in this rank">
+              <div class="filled"></div>
+              <div class="lost"></div>
+            </div>
+            <div class="markersArea" aria-hidden="true">
+              <span class="marker"><span class="marker-division">I</span><span class="marker-xp"></span></span>
+              <span class="marker"><span class="marker-division">II</span><span class="marker-xp"></span></span>
+              <span class="marker"><span class="marker-division">III</span><span class="marker-xp"></span></span>
+              <span class="marker"><span class="marker-xp"></span></span>
             </div>
           </div>
-          <textarea placeholder="Write your details..." id="Details"></textarea>
-        </div>
+        </section>
       </div>
-      <div class="start_season hidden" style="position: absolute; bottom: 50px">
-        <button class="SMTHbtn">Complete</button>
-      </div>
-    </div>
-    <!--! Roadmap -->
-    <div class="PAGE hidden leagueMenu">
-      <canvas></canvas>
-      <div
-        style="
-          position: absolute;
-          display: flex;
-          width: 200px;
-          justify-content: space-between;
-          top: 0;
-          z-index: 35;
-        "
-      >
-        <div class="temp_btn">+</div>
-        <div class="temp_btn">-</div>
-      </div>
-      <div class="headerRoadmap">
-        <div class="backBtn">
-          <svg
-            width="31"
-            height="40"
-            viewBox="0 0 43 57"
-            fill="none"
-            xmlns="http://www.w3.org/2000/svg"
-          >
-            <path
-              d="M43 54.1483V2.84682C42.9984 2.32742 42.854 1.8183 42.5825 1.37426C42.311 0.930214 41.9226 0.568066 41.4591 0.326797C40.9957 0.0855255 40.4747 -0.0257301 39.9522 0.00500107C39.4298 0.0357361 38.9257 0.207291 38.4942 0.501209L1.16092 26.1519C-0.386973 27.215 -0.386973 29.7744 1.16092 30.8403L38.4942 56.4911C38.9248 56.788 39.4291 56.9621 39.9524 56.9945C40.4758 57.0269 40.998 56.9163 41.4625 56.6748C41.9269 56.4334 42.3158 56.0702 42.5869 55.6247C42.8579 55.1793 43.0008 54.6687 43 54.1483Z"
-              fill="black"
-            />
-          </svg>
-        </div>
-        <div class="roadmapText">
-          <h1 class="comeback_text">OMEGA</h1>
-          <h1 style="transform: translateX(100px); width: 300px">
-            Ends in: <span class="seasonEnds">???</span>
-          </h1>
-        </div>
-      </div>
-      <div
-        style="
-          display: flex;
-          align-items: center;
-          flex-direction: column;
-          gap: 50px;
-          z-index: 5;
-        "
-      >
-        <div class="roadmapLogo">
-          <img
-          height="368px"
-          width="357px"
-            style="user-select: none"
-            class="roadMapIcon"
-            draggable="false"
-            src="img/ZERO_LOGO.png"
-          />
-        </div>
-        <button style="z-index: 5" class="roadMap">Start</button>
-        <div class="progressBar hidden start_season">
-          <div class="presentsArea">
-            <img
-              draggable="false"
-              style="left: -33px"
-              class="hidden_passive"
-              src="/img/present.png"
-            />
-            <img
-              draggable="false"
-              style="left: 80px"
-              class="hidden_passive"
-              src="/img/present.png"
-            />
-            <img
-              draggable="false"
-              style="left: 380px"
-              class="hidden_passive"
-              src="/img/present.png"
-            />
-            <img
-              draggable="false"
-              style="left: 480px"
-              class="hidden_passive"
-              src="/img/present.png"
-            />
+    </section>
+    <main class="season-setup hidden" aria-labelledby="season-setup-title">
+      <header class="setup-heading">
+        <!-- <h1 id="season-setup-title">Create a season</h1> -->
+        <h1 id="season-setup-title"><img class="setup-logo" src="branding/ascendio.png" width="507" height="416" alt="Ascendio"></h1>
+        <p class="setup-intro">Set your goals, design your ranks and choose what to celebrate.</p>
+        <button class="setup-home hidden" type="button">Back to Home</button>
+      </header>
+      <form class="setup-form" novalidate>
+        <section class="setup-card setup-basics" aria-labelledby="setup-basics-title">
+          <h2 id="setup-basics-title">Season Details</h2>
+          <div class="setup-fields">
+            <label>
+              <span class="setup-label-icon setup-label-season" id="season-name-label">Season name</span>
+              <input name="season_name" type="text" placeholder="e.g. Deep Focus" aria-labelledby="season-name-label" aria-describedby="season-name-limit" required>
+              <span class="setup-field-hint" id="season-name-limit">Up to 50 characters.</span>
+            </label>
+            <label>
+              <span class="setup-label-icon setup-label-duration">Duration in days</span>
+              <input name="days" type="number" min="1" max="366" step="1" value="25" required>
+            </label>
           </div>
-          <div class="markersArea">
-            <div class="marker"></div>
-            <div class="marker"></div>
+          <button class="setup-save-trigger" type="button" aria-haspopup="dialog" aria-controls="season-save-dialog">
+            <span class="save-icon" aria-hidden="true"></span> Load a season
+          </button>
+        </section>
+        <section class="setup-card setup-ranks" aria-labelledby="setup-ranks-title">
+          <div class="setup-rank-heading">
+            <h2 id="setup-ranks-title">Rank Editor</h2>
+            <label>Choose a rank<select name="rank"></select></label>
           </div>
-          <div class="filled"></div>
-          <div class="lost"></div>
-          <div class="resultsBoard">0</div>
+          <div class="setup-workspace">
+            <figure class="setup-preview">
+              <figcaption>Roadmap preview</figcaption>
+              <div class="setup-preview-stage">
+                <canvas class="roadmap-pattern hidden" aria-hidden="true"></canvas>
+                <p class="roadmap-title">Roadmap</p>
+                <div class="roadmap-rank">
+                  <button class="leagueView raised-button" type="button" aria-label="Previous rank" disabled><span aria-hidden="true"></span></button>
+                  <div class="roadmapLogo">
+                    <img class="roadMapIcon" src="ranks/placeholder_rank.png" alt="" draggable="false">
+                    <span class="roadmap-rank-name"></span>
+                  </div>
+                  <button class="leagueView raised-button" type="button" aria-label="Next rank"><span aria-hidden="true"></span></button>
+                </div>
+                <span class="setup-preview-xp"></span>
+              </div>
+            </figure>
+            <div class="setup-rank-fields"></div>
+          </div>
+        </section>
+        <footer class="setup-actions">
+          <p class="setup-status" role="status"></p>
+          <button class="setup-home hidden" type="button">Back to Home</button>
+          <button class="setup-start season-action raised-button" type="submit">Start season</button>
+        </footer>
+      </form>
+    </main>
+    <dialog class="season-save-dialog" id="season-save-dialog" aria-labelledby="season-save-title">
+      <form class="season-save-close" method="dialog"><button class="history-close" type="submit" aria-label="Close" autofocus>×</button></form>
+      <h2 id="season-save-title">Save season</h2>
+      <form class="season-export-form">
+        <label>File name<input name="filename" type="text" maxlength="100" required></label>
+        <button type="submit">Download JSON</button>
+      </form>
+      <form class="season-import-form">
+        <label>Season file<input name="season_file" type="file" accept=".json,application/json" required></label>
+        <p class="season-replace-hint">Loading a file replaces the current season, journal, and notes.</p>
+        <button type="submit">Load JSON</button>
+      </form>
+      <p class="season-save-status" role="status"></p>
+    </dialog>
+    <dialog class="roadmap-reward" aria-labelledby="roadmap-reward-title" aria-describedby="roadmap-reward-text">
+      <div class="roadmap-reward-scene">
+        <span class="roadmap-reward-xp"></span>
+        <div class="roadmap-reward-art" aria-hidden="true">
+          <img class="roadmap-reward-icon" alt="">
         </div>
-        <div class="underProgressBar hidden start_season">
-          <div style="margin-left: -95px;" class="leagueView hidden">←</div>
-          <h1 class="romanNumbers" style="z-index: 5">I</h1>
-          <h1 class="romanNumbers" style="position: relative; left: -40px">II</h1>
-          <h1 class="romanNumbers" style="position: relative; left: 90px">III</h1>
-          <h1 class="romanNumbers" style="z-index: 5">IV</h1>
-          <div style="margin-left: 760px;" class="leagueView hidden">→</div>
-          <h1 id='closed_omega' class="hidden">Your eyes are not ready for this yet.</h1>
+        <h2 id="roadmap-reward-title"></h2>
+        <p id="roadmap-reward-text"></p>
+        <div class="roadmap-promotion-reward hidden">
+          <img src="img/promotion_present.png" alt="">
+          <div><strong>Promotion reward</strong><p class="roadmap-promotion-description"></p></div>
         </div>
+        <form method="dialog">
+          <button class="raised-button" type="submit" autofocus>Continue</button>
+        </form>
       </div>
-    </div>
+    </dialog>
+    <script src="js/sprites.js"></script>
+    <script src="js/season-rules.js"></script>
+    <script src="js/canvas.js"></script>
+    <script src="js/season-setup.js"></script>
+    <script src="js/main.js"></script>
+    <script src="js/season-saves.js"></script>
+    <script>
+      if (new URLSearchParams(location.search).has("debug")) {
+        const script = document.createElement("script");
+        script.src = "js/debug.js";
+        document.body.append(script);
+      }
+    </script>
   </body>
-  <script src="js/canvas.js"></script>
-  <script src="js/main.js"></script>
 </html>

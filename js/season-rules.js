@@ -106,10 +106,10 @@ const omegaThemes = {
     buttonInk: "#00a3ff",
     pattern: { ...defaultRanks[omegaRank].pattern, sprite: "rawr_icon.png", size: .29 },
   },
-  deepBlue: { ...omegaAppearance("omega_deep _blue.png", "#8ba8ff", "#a5c9fa", "#364f9a", "#1d2b5b", "#1d2b5b"),
+  deepBlue: { ...omegaAppearance("omega_deep _blue.png", "#00fffa", "#a5c9fa", "#364f9a", "#1d2b5b", "#1d2b5b"),
     buttonFill: "#83c8f1"
    },
-  marine: omegaAppearance("omega_golden_blue.png", "#08A6FE", "#dbfff8", "#61b5bf", "#1b465e", "#1b465e"),
+  marine: omegaAppearance("omega_golden_blue.png", "#0bb2ff", "#dbfff8", "#61b5bf", "#1b465e", "#1b465e"),
   rose: omegaAppearance("omega_golden_pink.png", "#FE109E", "#fff0d7", "#d788b7", "#693452", "#d27eb5"),
   love: defaultRanks[omegaRank],
   energy: omegaAppearance("omega_energy.png", "#01FF47", "#f5ffd9", "#91cb99", "#294e48", "#294e48"),
@@ -232,10 +232,17 @@ function fitText(text, fits, minimum = 12) {
 function fitHeading(label) {
   if (!label.clientWidth) return;
   label.classList.remove("fitted-heading-wrap");
-  if (fitText(label, () => label.scrollWidth <= label.clientWidth)) return;
+  const isRankName = label.classList.contains("roadmap-rank-name");
+  const fitsWidth = () => label.scrollWidth <= label.clientWidth;
+  if (isRankName) {
+    label.style.removeProperty("font-size");
+    if (fitsWidth()) return;
+  } else if (fitText(label, fitsWidth)) {
+    return;
+  }
 
   label.classList.add("fitted-heading-wrap");
-  fitText(label, () => label.scrollHeight <= 2 * parseFloat(getComputedStyle(label).lineHeight) + 1, 9);
+  fitText(label, () => label.scrollHeight <= 2 * parseFloat(getComputedStyle(label).lineHeight) + 1, isRankName ? 18 : 9);
 }
 
 function paintRankAppearance(target, appearance, name = appearance.name) {

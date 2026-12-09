@@ -23,10 +23,10 @@ let pendingUploads = 0;
 let startingSeason = false;
 const lastUploads = new Map();
 
-const customButtonColors = [
+const customInterfaceColors = [
   ["buttonTop", "Button gradient top"],
   ["buttonFill", "Button gradient bottom"],
-  ["buttonEdge", "Button outline"],
+  ["buttonEdge", "Interface outline"],
   ["buttonInk", "Arrow and text color"],
 ];
 
@@ -117,6 +117,14 @@ function updateRankOptions() {
     return new Option(index === omegaRank ? name : `${index + 1} · ${name}`, index);
   }));
   setupRankSelect.value = rank;
+}
+
+function updateSetupRankName(rank) {
+  const name = setupAppearance(rank).name;
+  setupRankSelect.options[rank].textContent = rank === omegaRank ? name : `${rank + 1} · ${name}`;
+  for (const label of setupEditor.querySelectorAll("[data-reward-division]")) {
+    label.textContent = `${name} ${label.dataset.rewardDivision} reward`;
+  }
 }
 
 function setupField(label, control) {
@@ -260,10 +268,18 @@ function renderSetupAppearance(rank) {
     return;
   }
 
-  const rankStyle = setupDraft.styles[rank];
   group.append(setupField("Rank design", setupSelect("appearanceMode", [
     ["default", "Default"], ["custom", "Custom"],
-  ], rankStyle.mode)));
+  ], setupDraft.styles[rank].mode)));
+  const design = document.createElement("div");
+  design.className = "setup-design-fields";
+  group.append(design);
+  renderSetupDesign(rank, design);
+}
+
+function renderSetupDesign(rank, group) {
+  group.replaceChildren();
+  const rankStyle = setupDraft.styles[rank];
   if (rankStyle.mode === "default") {
     group.append(setupField("Text style", setupSelect("labelStyle", [
       ["classic", "Classic · color fill"], ["experimental", "Experimental · colored shadow"],
@@ -306,11 +322,12 @@ function renderSetupAppearance(rank) {
   outlineFields.append(setupField("Roadmap title outline", outlineColor), outlineToggle);
   roadmapText.append(colorField("roadmapTitleShadow", "Roadmap title shadow"), outlineFields);
 
-  const buttons = setupGroup("Button", group);
-  buttons.classList.add("setup-fields");
-  buttons.append(...customButtonColors.map(([key, label]) => colorField(key, label)));
+  const interfaceColors = setupGroup("UX/UI", group);
+  interfaceColors.classList.add("setup-fields", "setup-interface-fields");
+  interfaceColors.append(...customInterfaceColors.map(([key, label]) => colorField(key, label)));
   group.append(setupReset("appearance", "Reset custom design", () => {
     rankStyle.custom = newCustomAppearance(rank);
+    updateSetupRankName(rank);
   }));
 }
 
@@ -414,7 +431,6 @@ function renderSetupPreview() {
 
 function renderSetupRank() {
   const rank = selectedRank();
-  updateRankOptions();
   setupPreviousRank.disabled = rank === 0;
   setupNextRank.disabled = rank === omegaRank;
   setupEditor.replaceChildren();
@@ -426,10 +442,15 @@ function renderSetupRank() {
 }
 
 for (const [button, step] of [[setupPreviousRank, -1], [setupNextRank, 1]]) {
-  button.addEventListener("click", () => {
+  button.addEventListener("click", (event) => {
     setupRankSelect.value = selectedRank() + step;
     renderSetupRank();
-    if (button.disabled) setupRankSelect.focus();
+    if (!button.disabled) return;
+    if (event.detail === 0) {
+      const otherArrow = button === setupPreviousRank ? setupNextRank : setupPreviousRank;
+      otherArrow.focus({ preventScroll: true });
+    }
+    if (button === setupNextRank) setupRankSelect.scrollIntoView({ block: "center" });
   });
 }
 
@@ -451,11 +472,7 @@ setupForm.addEventListener("input", ({ target, isComposing }) => {
   const { name, value } = target;
   if (name === "rankName") {
     style.custom.name = value;
-    updateRankOptions();
-    const rankName = setupAppearance(rank).name;
-    for (const label of setupEditor.querySelectorAll("[data-reward-division]")) {
-      label.textContent = `${rankName} ${label.dataset.rewardDivision} reward`;
-    }
+    updateSetupRankName(rank);
   } else if (name === "roadmapTitleOutlineEnabled") {
     style.custom.roadmapTitleOutlineEnabled = target.checked;
     setupForm.elements.roadmapTitleOutline.disabled = !target.checked;
@@ -477,20 +494,26 @@ setupForm.addEventListener("input", ({ target, isComposing }) => {
 
 setupForm.addEventListener("change", ({ target }) => {
   if (!(target instanceof HTMLSelectElement)) return;
+  if (target === setupRankSelect) {
+    renderSetupRank();
+    return;
+  }
   const rank = selectedRank();
   const { name, value } = target;
   const style = setupDraft.styles[rank];
-  if (name === "appearanceMode") style.mode = value;
-  if (name === "labelStyle") style.labelStyle = value;
-  if (name === "omegaTheme") setupDraft.omegaTheme = value;
-  if (target.dataset.spriteStore) {
+  if (name === "appearanceMode") {
+    style.mode = value;
+    renderSetupDesign(rank, setupEditor.querySelector(".setup-design-fields"));
+    updateSetupRankName(rank);
+  } else if (name === "labelStyle") {
+    style.labelStyle = value;
+  } else if (name === "omegaTheme") {
+    setupDraft.omegaTheme = value;
+  } else if (target.dataset.spriteStore) {
     lastUploads.delete(`${rank}:${name}`);
     style.custom[name] = value;
-    renderSetupPreview();
-    return;
   }
-  renderSetupRank();
-  setupForm.elements[name]?.focus();
+  renderSetupPreview();
 });
 
 function showSetupError(message, rank, field) {

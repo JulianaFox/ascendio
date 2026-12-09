@@ -253,9 +253,9 @@
       <div class="roadmap-stage">
         <div class="roadmap-rank">
           <button class="leagueView raised-button hidden" type="button" aria-label="Previous rank" aria-keyshortcuts="ArrowLeft"><span aria-hidden="true"></span></button>
-          <div class="roadmapLogo" aria-live="polite">
+          <div class="roadmapLogo">
             <img class="roadMapIcon" src="ranks/zero_rank.png" alt="" draggable="false">
-            <h2 class="roadmap-rank-name">Zero</h2>
+            <h2 class="roadmap-rank-name" aria-live="polite">Zero</h2>
           </div>
           <button class="leagueView raised-button hidden" type="button" aria-label="Next rank" aria-keyshortcuts="ArrowRight"><span aria-hidden="true"></span></button>
         </div>
@@ -342,18 +342,20 @@
       </form>
     </main>
     <dialog class="season-save-dialog" id="season-save-dialog" aria-labelledby="season-save-title">
-      <form class="season-save-close" method="dialog"><button class="history-close" type="submit" aria-label="Close" autofocus>×</button></form>
-      <h2 id="season-save-title">Save season</h2>
-      <form class="season-export-form">
-        <label>File name<input name="filename" type="text" maxlength="100" required></label>
-        <button type="submit">Download JSON</button>
-      </form>
-      <form class="season-import-form">
-        <label>Season file<input name="season_file" type="file" accept=".json,application/json" required></label>
-        <p class="season-replace-hint">Loading a file replaces the current season, journal, and notes.</p>
-        <button type="submit">Load JSON</button>
-      </form>
-      <p class="season-save-status" role="status"></p>
+      <div class="season-save-panel">
+        <form class="season-save-close" method="dialog"><button class="history-close" type="submit" aria-label="Close" autofocus>×</button></form>
+        <h2 id="season-save-title">Save season</h2>
+        <form class="season-export-form">
+          <label>File name<input name="filename" type="text" maxlength="100" required></label>
+          <button type="submit">Download JSON</button>
+        </form>
+        <form class="season-import-form">
+          <label>Season file<input name="season_file" type="file" accept=".json,application/json" required></label>
+          <p class="season-replace-hint">Loading a file replaces the current season, journal, and notes.</p>
+          <button type="submit">Load JSON</button>
+        </form>
+        <p class="season-save-status" role="status"></p>
+      </div>
     </dialog>
     <dialog class="roadmap-reward" aria-labelledby="roadmap-reward-title" aria-describedby="roadmap-reward-text">
       <div class="roadmap-reward-scene">

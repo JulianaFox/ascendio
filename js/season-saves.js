@@ -2,6 +2,7 @@ const seasonSaveFormat = "ascendio-season";
 const maxSaveBytes = 128 * 1024 * 1024;
 const maxEncodedSpriteLength = 4 * Math.ceil(5 * 1024 * 1024 / 3);
 const saveDialog = document.querySelector(".season-save-dialog");
+const savePanel = saveDialog.querySelector(".season-save-panel");
 const exportForm = saveDialog.querySelector(".season-export-form");
 const importForm = saveDialog.querySelector(".season-import-form");
 const saveStatus = saveDialog.querySelector(".season-save-status");
@@ -144,19 +145,22 @@ saveDialog.addEventListener("cancel", (event) => {
   if (saveBusy) event.preventDefault();
 });
 
-function isSaveBackdrop(event) {
-  if (event.target !== saveDialog) return false;
-  const { left, top, right, bottom } = saveDialog.getBoundingClientRect();
-  return event.clientX < left || event.clientX >= right || event.clientY < top || event.clientY >= bottom;
-}
-
-let saveBackdropPressed = false;
+let saveBackdropPointer = null;
 saveDialog.addEventListener("pointerdown", (event) => {
-  saveBackdropPressed = isSaveBackdrop(event);
+  if (!event.isPrimary || event.button !== 0) return;
+  saveBackdropPointer = event.target === saveDialog ? event.pointerId : null;
 });
-saveDialog.addEventListener("click", (event) => {
-  if (!saveBusy && saveBackdropPressed && isSaveBackdrop(event)) saveDialog.close();
-  saveBackdropPressed = false;
+saveDialog.addEventListener("pointerup", (event) => {
+  if (event.pointerId !== saveBackdropPointer) return;
+  saveBackdropPointer = null;
+  if (saveBusy) return;
+  const { left, top, right, bottom } = savePanel.getBoundingClientRect();
+  if (event.clientX < left || event.clientX >= right || event.clientY < top || event.clientY >= bottom) {
+    saveDialog.close();
+  }
+});
+saveDialog.addEventListener("pointercancel", (event) => {
+  if (event.pointerId === saveBackdropPointer) saveBackdropPointer = null;
 });
 
 async function runSaveAction(message, action) {

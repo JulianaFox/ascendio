@@ -19,7 +19,7 @@ function mountViewSwitcher(scope, label, panels, savedView, onSelect) {
   const views = Array.from(panels, (panel, index) => {
     const key = panel.id.slice(scope.length + 1);
     const name = panel.getAttribute("aria-label");
-    const icon = `url("${new URL(`img/${key}_icon.svg`, document.baseURI)}")`;
+    const icon = `var(--${key}-icon, url("${new URL(mindspaceIcon(key), document.baseURI)}"))`;
     const option = document.createElement("button");
     const content = document.createElement("span");
     const optionIcon = document.createElement("span");

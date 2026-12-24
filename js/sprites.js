@@ -122,6 +122,31 @@ function spriteSource(reference) {
 }
 
 const preloadedRankImages = new Map();
+const mindspaceIcons = new Map();
+
+function mindspaceIcon(key) {
+  return mindspaceIcons.get(key)?.src ?? `img/${key}_icon.svg`;
+}
+
+async function preloadMindspaceIcon(key) {
+  const source = mindspaceIcon(key);
+  const image = new Image();
+  try {
+    // Share one resource between CSS masks and ordinary images, even without HTTP caching.
+    if (location.protocol === "file:") {
+      image.src = source;
+    } else {
+      const response = await fetch(source);
+      if (!response.ok) return;
+      image.src = URL.createObjectURL(await response.blob());
+    }
+    await image.decode();
+    mindspaceIcons.set(key, image);
+    document.documentElement.style.setProperty(`--${key}-icon`, `url("${image.src}")`);
+  } catch {
+    if (image.src.startsWith("blob:")) URL.revokeObjectURL(image.src);
+  }
+}
 
 function preloadSeasonRanks(ranks) {
   const references = ranks.flatMap((rank) => [rank.icon, rank.backgroundSprite, rank.pattern?.sprite]);

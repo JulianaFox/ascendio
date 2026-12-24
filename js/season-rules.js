@@ -423,12 +423,17 @@ function fitHeading(label) {
   fitText(label, () => label.scrollHeight <= 2 * parseFloat(getComputedStyle(label).lineHeight) + 1, isRankName ? 18 : 9);
 }
 
+function setShadowText(label, text) {
+  if (label.textContent !== text) label.textContent = text;
+  if (label.dataset.shadowText !== text) label.dataset.shadowText = text;
+}
+
 function paintRankAppearance(target, appearance, name = appearance.name) {
   const icon = target.querySelector(".roadMapIcon");
   const label = target.querySelector(".roadmap-rank-name");
   const src = spriteSource(appearance.icon) ?? spriteSource("star_rank.png");
   if (icon.getAttribute("src") !== src) icon.src = src;
-  if (label.textContent !== name) label.textContent = name;
+  setShadowText(label, name);
   target.dataset.rankLabelStyle = appearance.labelStyle ?? "classic";
   const outlineEnabled = appearance.roadmapTitleOutlineEnabled ?? !Object.hasOwn(appearance, "backgroundSprite");
   target.toggleAttribute("data-roadmap-outline-hidden", !outlineEnabled);

@@ -6,8 +6,8 @@
     <link rel="shortcut icon" href="branding/favicon.png" type="image/x-icon" />
     <link rel="preload" href="fonts/NotoSans.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="fonts/LilitaOne.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="stylesheet" href="css/style.css?v=1.1.0-history" />
-    <link rel="stylesheet" href="css/planner.css?v=1.1.0-noto" />
+    <link rel="stylesheet" href="css/style.css?v=1.1.0-shadows" />
+    <link rel="stylesheet" href="css/planner.css?v=1.1.0-reset" />
     <link rel="stylesheet" href="css/journal.css?v=1.1.0-noto" />
     <title>Ascendio</title>
     <!-- Productivity mastery -->
@@ -17,7 +17,7 @@
     <div class="PAGE home-menu hidden">
       <div class="home-actions">
         <button class="history-trigger raised-button" type="button" aria-haspopup="dialog" aria-controls="history-dialog">
-          <span>History</span>
+          <span data-shadow-text="History">History</span>
           <img src="img/history_icon.svg?v=1.1.0" alt="" width="23" height="23">
         </button>
         <button class="reminder-trigger raised-button hidden" type="button" aria-label="Reminders" aria-haspopup="dialog">
@@ -28,7 +28,7 @@
         <div id="manage" popover>
           <button class="home-save-trigger" aria-haspopup="dialog" aria-controls="season-save-dialog"><img src="img/save_icon.svg" alt="">Save &amp; Load profile data</button>
           <button id="end-season"><img src="img/season_icon.svg" alt="">End season early</button>
-          <button id="reset-progress"><img src="img/trash_icon.svg" alt="">Reset progress</button>
+          <button id="reset-progress">Reset progress</button>
         </div>
       </div>
       <header class="home-season">
@@ -41,11 +41,11 @@
       </header>
       <nav class="home-folders" aria-label="Main menu">
         <button class="folder mindspace-link raised-button" type="button">
-          <span>Mindspace</span>
+          <span data-shadow-text="Mindspace">Mindspace</span>
           <img src="img/mindspace_icon.svg" alt="" width="84" height="82" />
         </button>
         <button class="folder roadMap raised-button" type="button">
-          <span>Roadmap</span>
+          <span data-shadow-text="Roadmap">Roadmap</span>
           <svg
             width="117"
             height="120"
@@ -159,7 +159,7 @@
         <div class="mindspace-title">
           <button class="storage-info" type="button" aria-label="About local storage" aria-describedby="storage-tip">i</button>
           <div role="tooltip" id="storage-tip">Mindspace saves your data in this browser on this device. Ascendio doesn’t upload it. Anyone with access to this browser profile or an exported file can read it.</div>
-          <h1>Mindspace</h1>
+          <h1 data-shadow-text="Mindspace">Mindspace</h1>
         </div>
         <button
           class="personal-trigger raised-button"
@@ -288,7 +288,7 @@
           <span class="back-icon" aria-hidden="true"></span>
           Home
         </button>
-        <h1 class="roadmap-title" id="roadmap-title">Roadmap</h1>
+        <h1 class="roadmap-title" id="roadmap-title" data-shadow-text="Roadmap">Roadmap</h1>
         <div class="roadmap-season">
           <strong data-season-name></strong>
           <p class="seasonEnds">Season not started</p>
@@ -359,7 +359,7 @@
               <figcaption>Roadmap preview</figcaption>
               <div class="setup-preview-stage">
                 <canvas class="roadmap-pattern hidden" aria-hidden="true"></canvas>
-                <p class="roadmap-title">Roadmap</p>
+                <p class="roadmap-title" data-shadow-text="Roadmap">Roadmap</p>
                 <div class="roadmap-rank">
                   <button class="leagueView raised-button" type="button" aria-label="Previous rank" disabled><span aria-hidden="true"></span></button>
                   <div class="roadmapLogo">
@@ -444,11 +444,11 @@
         <span class="marker"><span class="marker-xp"></span></span>
       </div>
     </template>
-    <script src="js/sprites.js?v=1.1.0-star"></script>
-    <script src="js/season-rules.js?v=1.1.0-release"></script>
+    <script src="js/sprites.js?v=1.1.0-mobile"></script>
+    <script src="js/season-rules.js?v=1.1.0-shadows"></script>
     <script src="js/canvas.js"></script>
     <script src="js/season-setup.js?v=1.1.0-release"></script>
-    <script src="js/view-switcher.js"></script>
+    <script src="js/view-switcher.js?v=1.1.0-mobile"></script>
     <script src="js/history.js"></script>
     <dialog class="journal-editor" aria-label="Notebook editor">
       <header class="book-header">
@@ -499,8 +499,8 @@
     <script src="js/reminders.js"></script>
     <script src="js/journal-live.js"></script>
     <script src="js/journal.js"></script>
-    <script src="js/planner.js?v=1.1.0-esc"></script>
-    <script src="js/main.js?v=1.1.0-esc"></script>
+    <script src="js/planner.js?v=1.1.0-mobile"></script>
+    <script src="js/main.js?v=1.1.0-shadows"></script>
     <script src="js/season-saves.js?v=1.1.0-release"></script>
   </body>
 </html>

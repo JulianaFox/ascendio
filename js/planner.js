@@ -455,7 +455,7 @@ const planner = (() => {
     }
     if (isGoal || selected) {
       const icon = el("img",null,"goal-icon");
-      icon.src = isGoal ? "img/goals_icon.svg" : "img/paragraph_icon.svg";
+      icon.src = mindspaceIcon(isGoal ? "goals" : "paragraph");
       icon.alt = "";
       title.prepend(icon);
     }
@@ -586,7 +586,8 @@ const planner = (() => {
   function sectionTitle(text,chapters = false) {
     const title = el("h3",text,"plan-section");
     const icon = el("img");
-    icon.src = chapters ? "img/paragraph_icon.svg" : "img/tasks_icon.svg";
+    icon.src = mindspaceIcon(chapters ? "paragraph" : "tasks");
+    if (chapters) icon.className = "chapter-icon";
     icon.alt = "";
     title.prepend(icon);
     return title;

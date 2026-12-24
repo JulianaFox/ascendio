@@ -291,9 +291,10 @@ function updateMindspaceLimits() {
 
 personalTrigger.addEventListener("click", () => {
   renderNotes();
+  const desktop = matchMedia("(hover: hover) and (pointer: fine)").matches;
   personalDialog.showModal();
   positionPersonalDialog();
-  personalSwitcher.toggle.focus({ preventScroll: true });
+  (desktop ? personalSwitcher.toggle : personalDialog).focus({ preventScroll: true });
 });
 window.addEventListener("resize", positionPersonalDialog);
 window.addEventListener("scroll", positionPersonalDialog, { passive: true });
@@ -368,10 +369,6 @@ function renderNotes() {
     remove.type = "button";
     remove.className = "note-delete";
     remove.ariaLabel = "Delete note";
-    const icon = document.createElement("img");
-    icon.src = "img/trash_icon.svg";
-    icon.alt = "";
-    remove.append(icon);
     remove.addEventListener("click", () => {
       data.notes.splice(index, 1);
       saveData();
@@ -716,7 +713,7 @@ function showRoadmapReward(reward, review = false) {
     ? promotion.icon ?? roadmapRanks[reward.rank].icon
     : reward.promotion ? "promotion_present_ticked.png" : "present_power.png";
   rewardIcon.src = spriteSource(icon) ?? spriteSource("star_rank.png");
-  rewardTitle.textContent = promotion ? "PROMOTION!" : review ? "Reward" : "Reward unlocked!";
+  setShadowText(rewardTitle, promotion ? "PROMOTION!" : review ? "Reward" : "Reward unlocked!");
   rewardText.textContent = promotion?.description ?? reward.text;
   promotionDescription.textContent = promotion ? reward.text : "";
   promotionReward.classList.toggle("hidden", !promotionDescription.textContent);
@@ -743,10 +740,10 @@ async function initializeSeason() {
   }
   if (!data.newSeason?.result && data.newSeason?.expired * 1000 > Date.now()) {
     preloadSeasonRanks(roadmapRanks);
+    for (const key of [...Object.values(seasonViewChoices).flat(), "paragraph"]) preloadMindspaceIcon(key);
   }
-  document.querySelectorAll("[data-season-name]").forEach((label) => {
-    label.textContent = config.name;
-  });
+  setShadowText(homeSeasonName, config.name);
+  roadmapSeasonName.textContent = config.name;
   await planner.start();
   PAGES[0].classList.remove("hidden");
   fitHeading(homeSeasonName);

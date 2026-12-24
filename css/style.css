@@ -133,7 +133,7 @@ canvas {
   letter-spacing: -.045em;
   -webkit-text-stroke: .052em #53376f;
   paint-order: stroke fill;
-  text-shadow: .03em .052em #bd70d9, .047em .086em #53376f;
+  --letter-shadow: .03em .052em #bd70d9, .047em .086em #53376f;
   transform: rotate(-3deg);
 }
 
@@ -227,7 +227,31 @@ canvas {
 .history-trigger > span {
   -webkit-text-stroke: .09em var(--button-ink, var(--button-edge));
   paint-order: stroke fill;
-  text-shadow: 0 2px var(--button-ink, var(--button-edge));
+  --letter-shadow: 0 2px var(--button-ink, var(--button-edge));
+}
+
+[data-shadow-text] {
+  text-shadow: var(--letter-shadow);
+}
+
+/* iOS can shadow only the stroke. Draw the shadow from unstroked glyphs. */
+@supports (-webkit-touch-callout: none) {
+  [data-shadow-text] {
+    position: relative;
+    isolation: isolate;
+    text-shadow: none;
+  }
+  [data-shadow-text]::before {
+    content: attr(data-shadow-text) / "";
+    position: absolute;
+    inset: 0;
+    padding: inherit;
+    z-index: -1;
+    pointer-events: none;
+    -webkit-text-stroke: 0;
+    paint-order: normal;
+    text-shadow: var(--letter-shadow);
+  }
 }
 .home-folders .folder > :is(img, svg) {
   width: clamp(37px, 9vw, 64px);
@@ -447,10 +471,11 @@ canvas {
 .mindspace-page {
   --mindspace-ink: #493568;
   --personal-edge: #66518e;
+  display: flex;
+  flex-direction: column;
   min-height: 100vh;
   min-height: 100dvh;
   height: auto;
-  align-content: start;
   gap: clamp(14px, 3vw, 22px);
   padding: 14px clamp(12px, 4vw, 42px) 0;
   color: var(--mindspace-ink);
@@ -474,7 +499,7 @@ canvas {
   letter-spacing: -.045em;
   -webkit-text-stroke: .065em #513974;
   paint-order: stroke fill;
-  text-shadow: .045em .07em #895bb7;
+  --letter-shadow: .045em .07em #895bb7;
 }
 .mindspace-header .mindspace-back,
 .mindspace-header .personal-trigger,
@@ -534,13 +559,20 @@ canvas {
 }
 
 .mindspace-hub {
-  display: grid;
-  justify-items: center;
+  display: flex;
+  flex-direction: column;
+  flex: 1 0 auto;
+  align-items: center;
   gap: clamp(16px, 4vw, 30px);
   width: min(100%, 35rem);
 }
 .mindspace-view {
   width: 100%;
+}
+@media (max-width: 680px), (pointer: coarse) {
+  #mindspace-entries {
+    margin-block: auto;
+  }
 }
 .hub-empty {
   padding: 12px;
@@ -942,6 +974,9 @@ canvas {
   color: var(--mindspace-ink);
   box-shadow: 0 5px var(--personal-edge);
 }
+.personal-dialog:focus {
+  outline: none;
+}
 .personal-dialog::before {
   content: "";
   position: absolute;
@@ -1302,7 +1337,7 @@ canvas {
   letter-spacing: -.045em;
   -webkit-text-stroke: .065em var(--roadmap-title-outline, var(--roadmap-ink));
   paint-order: stroke fill;
-  text-shadow: .045em .07em var(--roadmap-title-shadow, var(--roadmap-accent));
+  --letter-shadow: .045em .07em var(--roadmap-title-shadow, var(--roadmap-accent));
 }
 
 [data-roadmap-outline-hidden] .roadmap-title {
@@ -1426,7 +1461,7 @@ canvas {
   text-transform: uppercase;
   paint-order: stroke fill;
   -webkit-text-stroke: .085em var(--rank-label-outline, var(--rank-label-shadow));
-  text-shadow: 0 .09em var(--rank-label-shadow), 0 .13em var(--rank-label-shadow);
+  --letter-shadow: 0 .09em var(--rank-label-shadow), 0 .13em var(--rank-label-shadow);
 }
 
 .fitted-heading-wrap:is(.roadmap-rank-name, [data-season-name]) {
@@ -1799,6 +1834,15 @@ canvas {
   width: min(100%, 15rem);
   height: clamp(6rem, 24vh, 12rem);
   object-position: center;
+}
+
+@media (min-width: 900px) and (min-height: 680px) {
+  .leagueMenu .roadMapIcon[src$="/vanguard_icon.png"] {
+    width: min(100%, 30rem);
+  }
+  .setup-preview-stage .roadMapIcon[src$="/vanguard_icon.png"] {
+    width: min(100%, 20rem);
+  }
 }
 
 .setup-preview-stage .roadmap-rank-name {
@@ -2849,7 +2893,7 @@ body:has(.roadmap-reward[open]) {
   text-wrap: balance;
   paint-order: stroke fill;
   -webkit-text-stroke: .09em #4a2149;
-  text-shadow: 0 .07em #4a2149;
+  --letter-shadow: 0 .07em #4a2149;
 }
 
 #roadmap-reward-text,

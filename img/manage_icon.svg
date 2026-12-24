@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linejoin="round">
+<circle cx="12" cy="12" r="7.4" stroke-width="5"/>
+<path d="M10 1h4v4h-4zM10 19h4v4h-4zM1 10h4v4H1zM19 10h4v4h-4z" fill="white" stroke-width=".8" id="teeth"/>
+<use href="#teeth" transform="rotate(45 12 12)"/>
+</svg>

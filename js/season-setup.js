@@ -3,12 +3,24 @@ const setupForm = setupPage.querySelector("form");
 const setupEditor = setupPage.querySelector(".setup-rank-fields");
 const setupStatus = setupPage.querySelector(".setup-status");
 const setupPreview = setupPage.querySelector(".setup-preview-stage");
-const setupPreviewXP = setupPreview.querySelector(".setup-preview-xp");
+const setupPreviewProgress = setupPreview.querySelector(".setup-preview-progress");
+const setupPreviewTrack = mountRankTrack(setupPreviewProgress.querySelector(".roadmap-scale"), "Example rank progress");
+setupPreviewTrack.bar.setAttribute("aria-valuenow", "50");
+const setupPreviewOmega = setupPreview.querySelector(".setup-preview-omega");
 const [setupPreviousRank, setupNextRank] = setupPreview.querySelectorAll(".leagueView");
 const setupPattern = createRoadmapPattern(setupPreview.querySelector("canvas"));
 const setupStart = setupPage.querySelector(".setup-start");
 const setupBackButtons = setupPage.querySelectorAll(".setup-home");
 const setupRankSelect = setupForm.elements.rank;
+const rankDesigns = {
+  enchanted: { title: "Enchanted", ranks: defaultRanks, omega: "love" },
+  valor: { title: "Valor", ranks: valorRanks, omega: "deepBlue" },
+  custom: { title: "Custom", omega: "legacy" },
+};
+const designOptions = Object.entries(rankDesigns).map(([key, design]) => [key, design.title]);
+const setupThemeSelect = setupForm.elements.designTheme;
+setupThemeSelect.replaceChildren(...designOptions.map(([key, title]) => new Option(title, key)));
+const customRankNames = ["First", "Second", "Third", "Fourth", "Fifth", "Sixth"];
 const setupSeasonName = setupForm.elements.season_name;
 const uploadStatus = document.createElement("p");
 uploadStatus.className = "setup-upload-status";
@@ -28,18 +40,25 @@ const customInterfaceColors = [
   ["buttonFill", "Button gradient bottom"],
   ["buttonEdge", "Interface outline"],
   ["buttonInk", "Arrow and text color"],
+  ["progressFillStart", "Progress gradient start"],
+  ["progressFillEnd", "Progress gradient end"],
 ];
 
-function newCustomAppearance(rank) {
-  const { theme, pattern } = defaultRanks[rank];
+function customAppearance(rank) {
+  const preset = rankDesigns[setupThemeSelect.value].ranks?.[rank];
+  const theme = preset?.theme ?? { glow: "#f5f6f8", base: "#a4aab3", ink: "#303844", accent: "#596575", fill: "#dee6ef" };
+  const defaultName = preset?.name ?? customRankNames[rank];
   return {
-    name: "",
-    icon: "placeholder_rank.png",
+    defaultName,
+    name: defaultName,
+    theme,
+    icon: preset ? "star_rank.png" : "",
     backgroundSprite: "",
     base: theme.base,
     glow: theme.glow,
-    sprite: pattern.sprite,
-    labelFill: "#ffdd00",
+    pattern: preset?.pattern ?? defaultRanks[rank].pattern,
+    sprite: preset?.pattern.sprite ?? "tools_icon.svg",
+    labelFill: preset ? "#ffdd00" : "#ffffff",
     labelShadow: "#000000",
     roadmapTitleShadow: theme.accent,
     roadmapTitleOutline: theme.ink,
@@ -48,20 +67,44 @@ function newCustomAppearance(rank) {
     buttonFill: theme.base,
     buttonEdge: theme.ink,
     buttonInk: theme.ink,
+    progressFillStart: theme.fill,
+    progressFillEnd: theme.accent,
+    ...setupDraft.styles[rank].custom,
   };
+}
+
+function suggestSeasonName(now = new Date()) {
+  const seasonIndex = Math.floor((now.getMonth() + 1) / 3) % 4;
+  const season = ["Winter", "Spring", "Summer", "Fall"][seasonIndex];
+  const suggestions = [
+    "Deep Focus",
+    String(now.getFullYear()),
+    season,
+    `${season} Reset`,
+    "Small Steps",
+    "Steady Progress",
+    "Fresh Start",
+    "Momentum",
+    "New Chapter",
+    "Cozy Focus",
+    "Chapter I",
+    "Level Up"
+  ];
+  return suggestions[Math.floor(Math.random() * suggestions.length)];
 }
 
 function showSeasonSetup() {
   if (!setupDraft) {
+    showAppVersion();
     setupDraft = {
       rankSpans: [...defaultRankSpans],
       limits: structuredClone(defaultLimits),
-      styles: defaultRanks.slice(0, omegaRank).map((_, rank) => ({
-        mode: "default",
+      styles: defaultRanks.slice(0, omegaRank).map(() => ({
+        mode: setupThemeSelect.value,
         labelStyle: "classic",
-        custom: newCustomAppearance(rank),
+        custom: {},
       })),
-      omegaTheme: "love",
+      omegaTheme: rankDesigns[setupThemeSelect.value].omega,
       rewards: defaultRanks.slice(0, omegaRank).map(() => ["", "", ""]),
       promotions: { advanced: "", omega: "" },
     };
@@ -69,15 +112,28 @@ function showSeasonSetup() {
   }
   if (savedSeason.raw && !data) {
     setupPage.querySelector(".setup-intro").textContent =
-      "Create a new season. Your previous season progress and rewards will be replaced when you start.";
+      "Your saved season could not be opened. Load a profile backup or start a new season to replace the saved progress.";
   }
   document.querySelectorAll(".PAGE").forEach((page) => page.classList.add("hidden"));
   setRoadmapPattern(null);
   setupBackButtons.forEach((button) => button.classList.toggle("hidden", !data?.newSeason?.result));
   setupPage.classList.remove("hidden");
+  setupSeasonName.placeholder = `e.g. ${suggestSeasonName()}`;
   renderSetupRank();
   window.scrollTo(0, 0);
   setupSeasonName.focus({ preventScroll: true });
+}
+
+async function showAppVersion() {
+  if (location.protocol === "file:") return;
+  try {
+    const response = await fetch("VERSION.md", { cache: "no-cache" });
+    if (!response.ok) return;
+    const version = (await response.text()).match(/^\s*(?:#+\s+)?(?:Ascendio\s+)?Version:\s*(\d+\.\d+\.\d+(?:[-+][\w.+-]+)?)(?=\s|$)/i)?.[1];
+    if (version) setupPage.querySelector(".setup-version").textContent = `Version ${version}`;
+  } catch {
+    // The version in the page is available offline.
+  }
 }
 
 function selectedRank() {
@@ -86,16 +142,15 @@ function selectedRank() {
 
 function setupAppearance(rank) {
   if (rank === omegaRank) return omegaThemes[setupDraft.omegaTheme];
-  const preset = defaultRanks[rank];
-  const { mode, custom, labelStyle } = setupDraft.styles[rank];
-  if (mode === "default") return { ...preset, labelStyle };
+  const { mode, labelStyle } = setupDraft.styles[rank];
+  if (mode !== "custom") return { ...rankDesigns[mode].ranks[rank], labelStyle };
+  const custom = customAppearance(rank);
   return {
-    ...preset,
-    name: custom.name.trim() || "Star",
-    icon: custom.icon,
+    name: custom.name.trim() || custom.defaultName,
+    icon: custom.icon || "custom_rank.png",
     backgroundSprite: custom.backgroundSprite,
-    theme: { ...preset.theme, base: custom.base, glow: custom.glow },
-    pattern: custom.sprite ? { ...preset.pattern, sprite: custom.sprite } : null,
+    theme: { ...custom.theme, base: custom.base, glow: custom.glow },
+    pattern: custom.sprite ? { ...custom.pattern, sprite: custom.sprite } : null,
     labelStyle: "custom",
     labelFill: custom.labelFill,
     labelShadow: custom.labelShadow,
@@ -107,6 +162,8 @@ function setupAppearance(rank) {
     buttonFill: custom.buttonFill,
     buttonEdge: custom.buttonEdge,
     buttonInk: custom.buttonInk,
+    progressFillStart: custom.progressFillStart,
+    progressFillEnd: custom.progressFillEnd,
   };
 }
 
@@ -185,12 +242,13 @@ function setupReset(action, label, reset) {
 function setupSpritePicker(group, title, field, choice, store, builtIns, emptyLabel) {
   const records = spriteLibrary.get(store);
   const options = [
-    [field === "icon" ? "placeholder_rank.png" : "", emptyLabel],
+    ...(emptyLabel ? [["", emptyLabel]] : []),
     ...builtIns,
     ...Array.from(records, ([id, record]) => [`upload:${store}:${id}`, record.name]),
   ];
   if (choice && !options.some(([reference]) => reference === choice)) options.push([choice, "Missing image"]);
   const select = setupSelect(field, options, choice);
+  if (field === "icon" && emptyLabel) select.options[0].disabled = true;
   select.dataset.spriteStore = store;
   const file = setupInput(`upload-${field}`, "file", "");
   file.accept = ".png,.jpg,.jpeg,.svg,image/png,image/jpeg,image/svg+xml";
@@ -268,9 +326,7 @@ function renderSetupAppearance(rank) {
     return;
   }
 
-  group.append(setupField("Rank design", setupSelect("appearanceMode", [
-    ["default", "Default"], ["custom", "Custom"],
-  ], setupDraft.styles[rank].mode)));
+  group.append(setupField("Rank design", setupSelect("appearanceMode", designOptions, setupDraft.styles[rank].mode)));
   const design = document.createElement("div");
   design.className = "setup-design-fields";
   group.append(design);
@@ -280,19 +336,19 @@ function renderSetupAppearance(rank) {
 function renderSetupDesign(rank, group) {
   group.replaceChildren();
   const rankStyle = setupDraft.styles[rank];
-  if (rankStyle.mode === "default") {
+  if (rankStyle.mode !== "custom") {
     group.append(setupField("Text style", setupSelect("labelStyle", [
       ["classic", "Classic · color fill"], ["experimental", "Experimental · colored shadow"],
     ], rankStyle.labelStyle)));
     return;
   }
 
-  const custom = rankStyle.custom;
+  const custom = customAppearance(rank);
   const name = setupInput("rankName", "text", custom.name);
-  name.placeholder = "Star";
+  name.placeholder = custom.defaultName;
   name.maxLength = 28;
   group.append(setupField("Rank name", name));
-  setupSpritePicker(group, "Emblem", "icon", custom.icon, "rankSprites", builtInEmblems, "Placeholder");
+  setupSpritePicker(group, "Emblem", "icon", custom.icon, "rankSprites", builtInEmblems, custom.icon ? null : "Choose an emblem");
   setupSpritePicker(group, "Pattern symbol", "sprite", custom.sprite, "patternSprites", builtInPatterns, "No pattern");
   setupSpritePicker(group, "Background image", "backgroundSprite", custom.backgroundSprite, "rankSprites", [], "Use background colors");
   group.append(uploadStatus);
@@ -326,7 +382,7 @@ function renderSetupDesign(rank, group) {
   interfaceColors.classList.add("setup-fields", "setup-interface-fields");
   interfaceColors.append(...customInterfaceColors.map(([key, label]) => colorField(key, label)));
   group.append(setupReset("appearance", "Reset custom design", () => {
-    rankStyle.custom = newCustomAppearance(rank);
+    rankStyle.custom = {};
     updateSetupRankName(rank);
   }));
 }
@@ -350,7 +406,7 @@ function renderSetupThresholds(rank) {
 }
 
 function renderSetupLimits(rank) {
-  const group = setupGroup("XP Per Journal Entry");
+  const group = setupGroup("XP Per Mindspace Entry");
   const fields = document.createElement("div");
   fields.className = "setup-fields";
   const limits = setupDraft.limits[rank];
@@ -413,7 +469,8 @@ function renderSetupRewards(rank) {
 function renderSetupPreview() {
   const rank = selectedRank();
   const appearance = setupAppearance(rank);
-  setupPreview.classList.toggle("roadmap-omega", rank === omegaRank);
+  const isOmega = rank === omegaRank;
+  setupPreview.classList.toggle("roadmap-omega", isOmega);
   paintRankAppearance(setupPreview, appearance);
   setupPattern(appearance.pattern ?? null);
   const { thresholds } = rankProgression(setupDraft.rankSpans);
@@ -422,11 +479,15 @@ function renderSetupPreview() {
   const bounds = setupForm.elements.rankBounds;
   const minLabel = `Min: ${minimum?.toLocaleString("en") ?? "—"}`;
   const rangeLabel = `${minLabel} — Max: ${end?.toLocaleString("en") ?? "—"}`;
-  const label = rank === omegaRank ? minLabel : rangeLabel;
+  const label = isOmega ? minLabel : rangeLabel;
   if (bounds.value !== label) bounds.value = label;
-  if (minimum === null) setupPreviewXP.textContent = "";
-  else if (rank === omegaRank) setupPreviewXP.textContent = `${minimum.toLocaleString("en")}+ XP`;
-  else setupPreviewXP.textContent = end === null ? "" : `${minimum.toLocaleString("en")} – ${end.toLocaleString("en")} XP`;
+  setupPreviewProgress.classList.toggle("hidden", isOmega);
+  setupPreviewOmega.classList.toggle("hidden", !isOmega);
+  if (isOmega) {
+    setupPreviewOmega.textContent = minimum === null ? "—" : `${minimum.toLocaleString("en")}+ XP`;
+  } else {
+    renderRankTrackLabels(setupPreviewTrack, [...thresholds[rank], end]);
+  }
 }
 
 function renderSetupRank() {
@@ -450,7 +511,6 @@ for (const [button, step] of [[setupPreviousRank, -1], [setupNextRank, 1]]) {
       const otherArrow = button === setupPreviousRank ? setupNextRank : setupPreviousRank;
       otherArrow.focus({ preventScroll: true });
     }
-    if (button === setupNextRank) setupRankSelect.scrollIntoView({ block: "center" });
   });
 }
 
@@ -494,6 +554,13 @@ setupForm.addEventListener("input", ({ target, isComposing }) => {
 
 setupForm.addEventListener("change", ({ target }) => {
   if (!(target instanceof HTMLSelectElement)) return;
+  if (target === setupThemeSelect) {
+    for (const style of setupDraft.styles) style.mode = target.value;
+    setupDraft.omegaTheme = rankDesigns[target.value].omega;
+    updateRankOptions();
+    renderSetupRank();
+    return;
+  }
   if (target === setupRankSelect) {
     renderSetupRank();
     return;
@@ -532,6 +599,16 @@ function showSetupError(message, rank, field) {
 setupForm.addEventListener("submit", async (event) => {
   event.preventDefault();
   if (setupStart.disabled) return;
+  if (setupThemeSelect.value === "custom") {
+    const missing = setupDraft.styles.findIndex((style) => style.mode === "custom" && !style.custom.icon);
+    if (missing !== -1) {
+      setupRankSelect.value = missing;
+      renderSetupRank();
+      alert("Choose or upload an emblem for each rank before starting a Custom season. You can also choose Enchanted or Valor under Rank design.");
+      setupForm.elements.icon.focus();
+      return;
+    }
+  }
   const name = setupSeasonName.value.trim();
   const duration = setupForm.elements.days;
   const days = duration.valueAsNumber;
@@ -571,11 +648,12 @@ setupForm.addEventListener("submit", async (event) => {
       },
     },
     newSeason: {
-      points: 0, maxPoints: 0, collectedPresents: [],
+      points: 0, maxPoints: 0, collectedPresents: [], startedAt: Date.now(),
       expired: Math.floor(Date.now() / 1000) + days * 86400,
     },
     notes: Array.isArray(previous?.notes) ? previous.notes : [],
     journal: Array.isArray(previous?.journal) ? previous.journal : [],
+    ...seasonViewPreferences(previous, readLegacySeasonViews()),
   };
   startingSeason = true;
   setupStart.disabled = true;

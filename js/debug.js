@@ -41,7 +41,7 @@
     }
     setSeasonXP(season, next);
     saveData();
-    updateJournalLimits();
+    updateMindspaceLimits();
     openRoadmap();
   });
 

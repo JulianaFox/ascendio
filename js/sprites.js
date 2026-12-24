@@ -5,15 +5,22 @@ const builtInPatterns = [
   ["heart_icon.png", "Heart"], ["rawr_icon.png", "Rawr"],
   ["sprout_icon.png", "Sprout"], ["starship_icon.png", "Starship"],
   ["wing_icon.png", "Wing"], ["omega_icon.png", "Omega"],
+  ["map_icon.svg", "Map"], ["squire_icon.svg", "Squire"],
+  ["trophy_icon.svg", "Trophy"], ["crown_icon.svg", "Crown"],
+  ["tools_icon.svg", "Tools"],
 ];
 const builtInEmblems = [
+  ["star_rank.png", "Star"], ["zero_rank.png", "Zero"],
   ["sprout_rank.png", "Sprout"], ["blossom_rank.png", "Blossom"],
   ["adventuress_rank.png", "Adventuress"], ["foxie_rank.png", "Foxie"],
   ["enthusiast_rank.png", "Enthusiast"], ["cosmo_rank.png", "Cosmo"],
+  ["scout_rank.png", "Scout"], ["squire_rank.png", "Squire"],
+  ["vanguard_icon.png", "Vanguard"], ["fenrir_icon.png", "Fenrir"],
+  ["starborn_icon.png", "Starborn"], ["ascendant_rank.png", "Ascendant"],
 ];
 const rankArtworkFiles = new Set([
   ...builtInEmblems.map(([file]) => file),
-  "zero_rank.png", "placeholder_rank.png", "cloud_closed.png",
+  "custom_rank.png", "cloud_closed.png",
   "omega_legacy.png", "omega_deep _blue.png", "omega_golden_blue.png",
   "omega_golden_pink.png", "omega_love.png", "omega_energy.png",
 ]);
@@ -105,12 +112,28 @@ async function syncSeasonSprites(keep, commit, additions = []) {
 
 function spriteSource(reference) {
   if (!reference) return null;
+  if (reference === "placeholder_rank.png") reference = "star_rank.png";
   if (!reference.startsWith("upload:")) {
     const directory = rankArtworkFiles.has(reference) ? "ranks" : "img";
     return `${directory}/${encodeURIComponent(reference)}`;
   }
   const [, store, id] = reference.split(":");
   return spriteLibrary.get(store)?.get(id)?.url ?? null;
+}
+
+const preloadedRankImages = new Map();
+
+function preloadSeasonRanks(ranks) {
+  const references = ranks.flatMap((rank) => [rank.icon, rank.backgroundSprite, rank.pattern?.sprite]);
+  references.push("cloud_closed.png", "star_rank.png");
+  for (const reference of references) {
+    const source = spriteSource(reference);
+    if (!source || preloadedRankImages.has(source)) continue;
+    const image = new Image();
+    preloadedRankImages.set(source, image);
+    image.src = source;
+    image.decode().catch(() => preloadedRankImages.delete(source));
+  }
 }
 
 async function saveSprite(store, file, expectedSeason) {

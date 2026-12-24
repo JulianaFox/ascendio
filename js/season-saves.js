@@ -8,74 +8,8 @@ const importForm = saveDialog.querySelector(".season-import-form");
 const saveStatus = saveDialog.querySelector(".season-save-status");
 let saveBusy = false;
 
-function validateSeasonSave(saved) {
-  const { config, newSeason, notes, journal } = saved ?? {};
-  const invalid = () => { throw new Error("This file does not contain a valid Ascendio season."); };
-  const integer = (value, min, max) => Number.isSafeInteger(value) && value >= min && value <= max;
-  if (saved?.version !== seasonDataVersion ||
-      typeof config?.name !== "string" || !config.name.trim() || config.name !== limitCharacters(config.name, seasonNameLimit) ||
-      !integer(config.days, 1, 3650) || !Array.isArray(config.thresholds) ||
-      config.thresholds.length !== defaultRanks.length) invalid();
-
-  let previousXP = -1;
-  for (const [rank, steps] of config.thresholds.entries()) {
-    if (!Array.isArray(steps) || steps.length !== (rank === omegaRank ? 1 : divisions.length)) invalid();
-    for (const xp of steps) {
-      if (!integer(xp, previousXP + 1, maxSeasonXP)) invalid();
-      previousXP = xp;
-    }
-  }
-  if (config.thresholds[0][0] !== 0 || !Array.isArray(config.limits) ||
-      config.limits.length !== defaultRanks.length || !config.limits.every((limits) =>
-        integer(limits?.gainMin, 0, maxSeasonXP) && integer(limits.gainMax, limits.gainMin, maxSeasonXP) &&
-        integer(limits.lossMin, 0, maxSeasonXP) && integer(limits.lossMax, limits.lossMin, maxSeasonXP))) invalid();
-
-  const validText = (text) => typeof text === "string" && text === limitCharacters(text, rewardTextLimit);
-  if (!Array.isArray(config.rewards) || config.rewards.length !== omegaRank ||
-      !config.rewards.every((steps) => Array.isArray(steps) && steps.length === divisions.length && steps.every(validText)) ||
-      !validText(config.promotions?.advanced) || !validText(config.promotions.omega)) invalid();
-
-  const color = (value) => typeof value === "string" && /^#[a-f\d]{6}$/i.test(value);
-  const upload = (value, store) => typeof value === "string" &&
-    value.startsWith(`upload:${store}:`) && /^[a-f\d]{32}$/.test(value.split(":").at(-1)) &&
-    value.split(":").length === 3;
-  const validIcon = (icon, rank) => rank === omegaRank
-    ? Object.values(omegaThemes).some((appearance) => appearance.icon === icon)
-    : upload(icon, "rankSprites") ||
-      (typeof icon === "string" && /^(?!omega)[a-z\d][a-z\d_. -]*\.(png|svg)$/i.test(icon));
-  const validPattern = (pattern) => pattern == null ||
-    ((builtInPatterns.some(([file]) => file === pattern.sprite) || upload(pattern.sprite, "patternSprites")) &&
-      integer(pattern.spacing, 1, 512) && Number.isFinite(pattern.opacity) && pattern.opacity >= 0 && pattern.opacity <= 1 &&
-      Number.isFinite(pattern.speed) && pattern.speed >= 0 &&
-      (pattern.size === undefined || (Number.isFinite(pattern.size) && pattern.size > 0 && pattern.size <= 1)));
-  if (!Array.isArray(config.ranks) || config.ranks.length !== defaultRanks.length ||
-      !config.ranks.every((rank, index) =>
-        typeof rank?.name === "string" && rank.name.trim() && rank.name.length <= 28 && validIcon(rank.icon, index) &&
-        rank.theme && ["base", "glow", "ink", "accent", "fill"].every((key) => color(rank.theme[key])) &&
-        ["labelFill", "labelShadow", "labelOutline", "roadmapTitleShadow", "roadmapTitleOutline",
-          "buttonTop", "buttonFill", "buttonEdge", "buttonInk"]
-          .every((key) => rank[key] === undefined || rank[key] === "" || color(rank[key])) &&
-        (rank.roadmapTitleOutlineEnabled === undefined || typeof rank.roadmapTitleOutlineEnabled === "boolean") &&
-        (rank.labelStyle === undefined || ["classic", "experimental", "custom"].includes(rank.labelStyle)) &&
-        (!rank.backgroundSprite || upload(rank.backgroundSprite, "rankSprites")) &&
-        (!rank.background || (rank.icon === omegaThemes.legacy.icon && rank.background === omegaThemes.legacy.background)) &&
-        validPattern(rank.pattern))) invalid();
-
-  if (!integer(newSeason?.points, 0, Number.MAX_SAFE_INTEGER) ||
-      !integer(newSeason.maxPoints, newSeason.points, Number.MAX_SAFE_INTEGER) ||
-      !integer(newSeason.expired, 1, 8_640_000_000_000) || !Array.isArray(newSeason.collectedPresents) ||
-      !newSeason.collectedPresents.every((key) => typeof key === "string") ||
-      (newSeason.result !== undefined &&
-        (!integer(newSeason.result?.points, 0, newSeason.maxPoints) || typeof newSeason.result.date !== "string")) ||
-      !Array.isArray(notes) || !notes.every((note) => typeof note === "string") ||
-      !Array.isArray(journal) || !journal.every((entry) =>
-        typeof entry?.title === "string" && typeof entry.rating === "string" &&
-        (entry.description === undefined || typeof entry.description === "string"))) invalid();
-  return saved;
-}
-
 async function readSeasonFile(file) {
-  if (!file || file.size > maxSaveBytes) throw new Error("Choose a season JSON file up to 128 MB.");
+  if (!file || file.size > maxSaveBytes) throw new Error("Choose a profile data JSON file up to 128 MB.");
   let parsed;
   try {
     parsed = JSON.parse(await file.text());
@@ -83,8 +17,8 @@ async function readSeasonFile(file) {
     throw new Error("The file could not be read as JSON.");
   }
   const packaged = parsed?.format === seasonSaveFormat;
-  if (packaged && (parsed.version !== 1 || !Array.isArray(parsed.sprites))) {
-    throw new Error("This season file uses an unsupported save format.");
+  if (packaged && (![1, 2].includes(parsed.version) || !Array.isArray(parsed.sprites))) {
+    throw new Error("This profile data file uses an unsupported save format.");
   }
   const saved = validateSeasonSave(packaged ? parsed.data : parsed);
   const missing = seasonSpriteReferences(saved.config.ranks);
@@ -105,7 +39,7 @@ async function readSeasonFile(file) {
     }
   }
   if (missing.size) throw new Error("This file is missing one or more season images.");
-  return { saved, sprites };
+  return { saved, sprites, snapshot: packaged && parsed.version === 2 ? plannerStore.validate(parsed.planner) : null };
 }
 
 async function packageSeasonSave(saved) {
@@ -121,7 +55,7 @@ async function packageSeasonSave(saved) {
     });
     return { reference, name: record.name, type: record.blob.type, base64 };
   }));
-  return { format: seasonSaveFormat, version: 1, data: saved, sprites };
+  return { format: seasonSaveFormat, version: 2, data: saved, sprites, planner: await plannerStore.transaction() };
 }
 
 function saveFilename(name) {
@@ -130,11 +64,12 @@ function saveFilename(name) {
 }
 
 function openSeasonSaveDialog(canExport) {
-  saveDialog.querySelector("h2").textContent = canExport ? "Save season" : "Load a season";
+  saveDialog.querySelector("h2").textContent = canExport ? "Save & Load profile data" : "Load profile data";
   exportForm.classList.toggle("hidden", !canExport);
   saveDialog.querySelector(".season-replace-hint").classList.toggle("hidden", !savedSeason.raw);
   exportForm.elements.filename.value = data?.config.name ?? "";
   importForm.reset();
+  importChoice.classList.add("hidden");
   saveStatus.textContent = "";
   saveDialog.showModal();
 }
@@ -172,7 +107,7 @@ async function runSaveAction(message, action) {
   try {
     await action();
   } catch (error) {
-    saveStatus.textContent = error.message || "The season file could not be processed.";
+    saveStatus.textContent = error.message || "The profile data file could not be processed.";
   } finally {
     saveBusy = false;
     buttons.forEach((button) => { button.disabled = false; });
@@ -181,27 +116,40 @@ async function runSaveAction(message, action) {
 
 exportForm.addEventListener("submit", (event) => {
   event.preventDefault();
-  if (!data?.newSeason?.result) return;
+  if (!data?.newSeason) return;
   const name = saveFilename(exportForm.elements.filename.value);
   runSaveAction("Preparing your file…", async () => {
-    const archive = await packageSeasonSave(structuredClone(data));
+    await planner.flush();
+    const archive = await plannerStore.lock(() => packageSeasonSave(structuredClone(data)));
+    plannerStore.validate(archive.planner);
     const href = URL.createObjectURL(new Blob([JSON.stringify(archive)], { type: "application/json" }));
     const link = document.createElement("a");
     link.href = href;
     link.download = name;
     link.click();
     setTimeout(() => URL.revokeObjectURL(href), 1000);
-    saveStatus.textContent = "Season file ready.";
+    saveStatus.textContent = "Profile data JSON ready.";
   });
 });
 
+const importChoice = importForm.querySelector(".planner-import");
+importForm.elements.season_file.onchange = () => {
+  importChoice.classList.add("hidden");
+  importForm.elements.planner.value = "";
+};
 importForm.addEventListener("submit", (event) => {
   event.preventDefault();
   const file = importForm.elements.season_file.files[0];
   const expected = savedSeason.raw;
-  runSaveAction("Reading your season…", async () => {
-    const { saved, sprites } = await readSeasonFile(file);
-    await replaceSeasonData(expected, saved, sprites);
+  runSaveAction("Reading profile data…", async () => {
+    const { saved, sprites, snapshot } = await readSeasonFile(file);
+    const mode = importForm.elements.planner.value;
+    if (snapshot && !mode) {
+      importChoice.classList.remove("hidden");
+      saveStatus.textContent = "Choose what to do with tasks, goals, habits, reminders and notebooks, then load again.";
+      return;
+    }
+    await plannerStore.replace(expected, saved, sprites, snapshot, snapshot ? mode : "keep");
     location.reload();
   });
 });

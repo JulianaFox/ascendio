@@ -8,9 +8,9 @@ You are free to share, copy, redistribute, adapt, and modify these assets under 
 
 Appropriate credit must be given to the original author, a link to the license must be provided, and any modifications must be indicated.
 
-Commercial use of these assets requires separate permission from the copyright holder.
+For commercial use, obtain separate written permission from Juliana before using the artwork.
 
-These assets are licensed independently of the project's source code and branding assets and are not covered by the GNU Affero General Public License v3.0 (AGPL-3.0).
+These assets are separate from the [Apache-2.0 software license](../LICENSE). This license grants no trademark rights. See the [Ascendio branding policy](../branding/LICENSE) for the project name and logos.
 
 License:
 https://creativecommons.org/licenses/by-nc/4.0/

@@ -1,17 +1,29 @@
+Ascendio name and visual identity
 Copyright (c) 2026 Juliana
 
 All rights reserved, except as expressly permitted below.
 
-The original logos, favicons, wordmarks, brand artwork, and other visual identity assets contained in this directory are excluded from the GNU Affero General Public License v3.0 (AGPL-3.0) applicable to the project's source code.
+The Apache License 2.0 for the software does not cover the original logos,
+favicons, wordmarks or other visual identity artwork in this directory.
+Juliana reserves all rights she holds in the Ascendio name and visual identity.
 
-Permission is granted to reproduce, modify, display, and redistribute these assets for non-commercial purposes, provided that appropriate credit is given to the original author.
+You may use the Ascendio name to identify the original project. You may
+reproduce, modify, display and redistribute the artwork for noncommercial
+purposes with credit to Juliana, subject to the branding rules below.
 
-The use of these assets, including modified versions, in connection with commercial products, services, or commercial branding requires prior written permission from the copyright holder.
+Juliana's prior written permission is required to use the Ascendio name
+or visual identity as the brand of another product, service or fork.
+This includes using a rank emblem as an Ascendio logo. Commercial use of
+the brand artwork, including modified versions, also requires her prior
+written permission, except for the references described below.
 
-Use of these assets for identifying, referencing, reviewing, discussing, or promoting the original Ascendio project is permitted, including within commercial publications and media.
+You may accurately identify the source of the software, preserve notices,
+describe compatibility, and refer to the original project in reviews or
+documentation. This includes showing its name or logo for identification.
+Technical identifiers used for interoperability may be retained.
 
 These assets may not be used in a manner that falsely implies authorship, affiliation, endorsement, sponsorship, or official association with the original Ascendio project.
 
-This notice does not impose restrictions on the use of the word "Ascendio" itself, independently of the protected visual assets.
-
-Nothing in this notice limits any rights or exceptions provided by applicable law.
+This policy does not restrict rights granted under the Apache License 2.0
+for the software or under CC BY-NC 4.0 for the rank artwork. Nothing here
+limits any rights or exceptions provided by applicable law.

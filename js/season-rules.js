@@ -54,12 +54,57 @@ const defaultRanks = [
     pattern: { sprite: "omega_icon.png", spacing: 126, opacity: .16, speed: 12 },
   },
 ];
+const valorRanks = [
+  {
+    name: "Scout",
+    icon: "scout_rank.png",
+    labelFill: "#00CCFF",
+    theme: { glow: "#f3fff4", base: "#8ec7af", ink: "#143e40", accent: "#278e82", fill: "#c4f08a" },
+    pattern: { sprite: "map_icon.svg", spacing: 118, opacity: .12, speed: 12 },
+  },
+  {
+    name: "Squire",
+    icon: "squire_rank.png",
+    labelFill: "#00CCFF",
+    theme: { glow: "#f5fcff", base: "#90b1d2", ink: "#203653", accent: "#457bad", fill: "#a3ebff" },
+    pattern: { sprite: "squire_icon.svg", spacing: 118, opacity: .12, speed: 12 },
+  },
+  {
+    name: "Vanguard",
+    icon: "vanguard_icon.png",
+    labelFill: "#00CCFF",
+    theme: { glow: "#fff8e4", base: "#db9770", ink: "#552d27", accent: "#be5334", fill: "#ffdb71" },
+    pattern: { sprite: "wing_icon.png", spacing: 120, opacity: .16, speed: 13 },
+  },
+  {
+    name: "Fenrir",
+    icon: "fenrir_icon.png",
+    labelFill: "#FFFFFF",
+    theme: { glow: "#dcfaff", base: "#5773a2", ink: "#122844", accent: "#355abd", fill: "#66ecff" },
+    pattern: { sprite: "trophy_icon.svg", spacing: 124, opacity: .14, speed: 14 },
+  },
+  {
+    name: "Starborn",
+    icon: "starborn_icon.png",
+    labelFill: "#00E4FF",
+    theme: { glow: "#eee5ff", base: "#6754a2", ink: "#24184e", accent: "#7443cc", fill: "#69ebff" },
+    pattern: { sprite: "fire_icon.png", spacing: 128, opacity: .16, speed: 13 },
+  },
+  {
+    name: "Ascendant",
+    icon: "ascendant_rank.png",
+    labelFill: "#FFFF00",
+    theme: { glow: "#fffbe0", base: "#d7a449", ink: "#432a14", accent: "#c46918", fill: "#fff481" },
+    pattern: { sprite: "crown_icon.svg", spacing: 132, opacity: .13, speed: 11 },
+  },
+].map((rank) => ({ ...rank, labelOutline: "#000000" }));
 const lockedRank = {
   icon: "cloud_closed.png",
   theme: { glow: "#f0edfa", base: "#cbc2e1", ink: "#47385c", accent: "#9685ad" },
 };
 
 const divisions = ["I", "II", "III"];
+const rankMarkerPositions = [...divisions.keys(), divisions.length].map((index) => index * 100 / divisions.length);
 const advancedRank = 3;
 const omegaRank = 6;
 const rewardTextLimit = 300;
@@ -67,23 +112,15 @@ const seasonNameLimit = 50;
 const textSegmenter = new Intl.Segmenter(undefined, { granularity: "grapheme" });
 const seasonDataVersion = 1;
 const maxSeasonXP = 1_000_000_000;
-const defaultRankSpans = [1000, 1000, 1000, 2000, 2500, 2500];
-const defaultDivisionOffsets = [
-  [333, 667],
-  [333, 667],
-  [250, 760],
-  [500, 1515],
-  [625, 1915],
-  [833, 1667],
-];
+const defaultRankSpans = [1500, 1500, 1500, 1500, 3000, 3750];
 const minimumRankSpan = divisions.length;
 const defaultLimits = [
   { gainMin: 0, gainMax: 85, lossMin: 0, lossMax: 0 },
-  { gainMin: 0, gainMax: 75, lossMin: 10, lossMax: 40 },
-  { gainMin: 0, gainMax: 55, lossMin: 35, lossMax: 55 },
-  { gainMin: 0, gainMax: 50, lossMin: 110, lossMax: 110 },
-  { gainMin: 0, gainMax: 45, lossMin: 150, lossMax: 150 },
-  { gainMin: 0, gainMax: 40, lossMin: 300, lossMax: 300 },
+  { gainMin: 0, gainMax: 80, lossMin: 5, lossMax: 15 },
+  { gainMin: 0, gainMax: 75, lossMin: 5, lossMax: 25 },
+  { gainMin: 0, gainMax: 70, lossMin: 5, lossMax: 35 },
+  { gainMin: 0, gainMax: 65, lossMin: 5, lossMax: 45 },
+  { gainMin: 0, gainMax: 60, lossMin: 5, lossMax: 55 },
   { gainMin: 0, gainMax: 3, lossMin: 0, lossMax: 0 },
 ];
 
@@ -115,19 +152,140 @@ const omegaThemes = {
   energy: omegaAppearance("omega_energy.png", "#01FF47", "#f5ffd9", "#91cb99", "#294e48", "#294e48"),
 };
 
+const seasonViewChoices = {
+  mindspace: ["entries", "tasks", "goals"],
+  personal: ["notes", "reminders", "habits", "journal"],
+};
+
+function seasonViewPreferences(saved, fallback = {}) {
+  const views = {};
+  for (const [scope, choices] of Object.entries(seasonViewChoices)) {
+    const view = saved?.[scope];
+    views[scope] = [view, fallback[scope]].find((choice) => choices.includes(choice)) ?? choices[0];
+  }
+  return views;
+}
+
+function readLegacySeasonViews() {
+  const views = {};
+  try {
+    for (const scope of Object.keys(seasonViewChoices)) {
+      views[scope] = localStorage.getItem(`ascendio.${scope}View`);
+    }
+  } catch {
+    // Season data can use its defaults without the legacy keys.
+  }
+  return views;
+}
+
+function clearLegacySeasonViews() {
+  try {
+    for (const scope of Object.keys(seasonViewChoices)) localStorage.removeItem(`ascendio.${scope}View`);
+  } catch {
+    // A saved preference takes priority even if an old key cannot be removed.
+  }
+}
+
+function migrateSeasonViews(saved, raw) {
+  const views = seasonViewPreferences(saved, readLegacySeasonViews());
+  const changed = Object.keys(views).some((scope) => saved[scope] !== views[scope]);
+  Object.assign(saved, views);
+  if (changed) {
+    try {
+      if (localStorage.getItem("data") !== raw) return raw;
+      const updated = JSON.stringify(saved);
+      localStorage.setItem("data", updated);
+      raw = updated;
+    } catch {
+      return raw;
+    }
+  }
+  clearLegacySeasonViews();
+  return raw;
+}
+
+function validateSeasonSave(saved) {
+  const { config, newSeason, notes, journal } = saved ?? {};
+  const invalid = () => { throw new Error("This file does not contain valid Ascendio profile data."); };
+  const integer = (value, min, max) => Number.isSafeInteger(value) && value >= min && value <= max;
+  if (saved?.version !== seasonDataVersion ||
+      typeof config?.name !== "string" || !config.name.trim() || config.name !== limitCharacters(config.name, seasonNameLimit) ||
+      !integer(config.days, 1, 3650) || !Array.isArray(config.thresholds) ||
+      config.thresholds.length !== defaultRanks.length) invalid();
+
+  let previousXP = -1;
+  for (const [rank, steps] of config.thresholds.entries()) {
+    if (!Array.isArray(steps) || steps.length !== (rank === omegaRank ? 1 : divisions.length)) invalid();
+    for (const xp of steps) {
+      if (!integer(xp, previousXP + 1, maxSeasonXP)) invalid();
+      previousXP = xp;
+    }
+  }
+  if (config.thresholds[0][0] !== 0 || !Array.isArray(config.limits) ||
+      config.limits.length !== defaultRanks.length || !config.limits.every((limits) =>
+        integer(limits?.gainMin, 0, maxSeasonXP) && integer(limits.gainMax, limits.gainMin, maxSeasonXP) &&
+        integer(limits.lossMin, 0, maxSeasonXP) && integer(limits.lossMax, limits.lossMin, maxSeasonXP))) invalid();
+
+  const validText = (text) => typeof text === "string" && text === limitCharacters(text, rewardTextLimit);
+  if (!Array.isArray(config.rewards) || config.rewards.length !== omegaRank ||
+      !config.rewards.every((steps) => Array.isArray(steps) && steps.length === divisions.length && steps.every(validText)) ||
+      !validText(config.promotions?.advanced) || !validText(config.promotions.omega)) invalid();
+
+  const color = (value) => typeof value === "string" && /^#[a-f\d]{6}$/i.test(value);
+  const upload = (value, store) => typeof value === "string" &&
+    value.startsWith(`upload:${store}:`) && /^[a-f\d]{32}$/.test(value.split(":").at(-1)) &&
+    value.split(":").length === 3;
+  const validIcon = (icon, rank) => rank === omegaRank
+    ? Object.values(omegaThemes).some((appearance) => appearance.icon === icon)
+    : upload(icon, "rankSprites") ||
+      (typeof icon === "string" && /^(?!omega)[a-z\d][a-z\d_. -]*\.(png|svg)$/i.test(icon));
+  const validPattern = (pattern) => pattern == null ||
+    ((builtInPatterns.some(([file]) => file === pattern.sprite) || upload(pattern.sprite, "patternSprites")) &&
+      integer(pattern.spacing, 1, 512) && Number.isFinite(pattern.opacity) && pattern.opacity >= 0 && pattern.opacity <= 1 &&
+      Number.isFinite(pattern.speed) && pattern.speed >= 0 &&
+      (pattern.size === undefined || (Number.isFinite(pattern.size) && pattern.size > 0 && pattern.size <= 1)));
+  if (!Array.isArray(config.ranks) || config.ranks.length !== defaultRanks.length ||
+      !config.ranks.every((rank, index) =>
+        typeof rank?.name === "string" && rank.name.trim() && rank.name.length <= 28 && validIcon(rank.icon, index) &&
+        rank.theme && ["base", "glow", "ink", "accent", "fill"].every((key) => color(rank.theme[key])) &&
+        ["labelFill", "labelShadow", "labelOutline", "roadmapTitleShadow", "roadmapTitleOutline",
+          "buttonTop", "buttonFill", "buttonEdge", "buttonInk", "progressFillStart", "progressFillEnd"]
+          .every((key) => rank[key] === undefined || rank[key] === "" || color(rank[key])) &&
+        (rank.roadmapTitleOutlineEnabled === undefined || typeof rank.roadmapTitleOutlineEnabled === "boolean") &&
+        (rank.labelStyle === undefined || ["classic", "experimental", "custom"].includes(rank.labelStyle)) &&
+        (!rank.backgroundSprite || upload(rank.backgroundSprite, "rankSprites")) &&
+        (!rank.background || (rank.icon === omegaThemes.legacy.icon && rank.background === omegaThemes.legacy.background)) &&
+        validPattern(rank.pattern))) invalid();
+
+  if (!integer(newSeason?.points, 0, Number.MAX_SAFE_INTEGER) ||
+      (newSeason.startedAt !== undefined && !integer(newSeason.startedAt, 1, 8640000000000000)) ||
+      !integer(newSeason.maxPoints, newSeason.points, Number.MAX_SAFE_INTEGER) ||
+      !integer(newSeason.expired, 1, 8_640_000_000_000) || !Array.isArray(newSeason.collectedPresents) ||
+      !newSeason.collectedPresents.every((key) => typeof key === "string") ||
+      (newSeason.result !== undefined &&
+        (!integer(newSeason.result?.points, 0, newSeason.maxPoints) || typeof newSeason.result.date !== "string")) ||
+      !Array.isArray(notes) || !notes.every((note) => typeof note === "string" || (typeof note?.text === "string" && typeof note.checked === "boolean")) ||
+      !Array.isArray(journal) || !journal.every((entry) =>
+        typeof entry?.title === "string" && typeof entry.rating === "string" && (entry.reward === undefined || typeof entry.reward === "string") &&
+        (entry.description === undefined || typeof entry.description === "string"))) invalid();
+  return saved;
+}
+
 function readSeasonData() {
   let raw = null;
   try {
     raw = localStorage.getItem("data");
     const saved = raw ? JSON.parse(raw) : null;
-    return { raw, saved, data: saved?.version === seasonDataVersion ? saved : null };
+    const data = saved?.version === seasonDataVersion ? validateSeasonSave(saved) : null;
+    if (data) raw = migrateSeasonViews(data, raw);
+    return { raw, saved, data };
   } catch {
     return { raw, saved: null, data: null };
   }
 }
 
 async function replaceSeasonData(expected, next, sprites = []) {
-  const value = next === null ? null : JSON.stringify(next);
+  const value = next === null ? null : JSON.stringify({ ...next, ...seasonViewPreferences(next) });
   let committed = false;
   function write(raw) {
     if (raw === null) localStorage.removeItem("data");
@@ -146,6 +304,7 @@ async function replaceSeasonData(expected, next, sprites = []) {
     if (committed && localStorage.getItem("data") === value) write(expected);
     throw error;
   }
+  clearLegacySeasonViews();
 }
 
 function hasRankRewardSlot(rank, division) {
@@ -189,7 +348,6 @@ function limitCharacters(value, limit) {
 }
 
 function rankProgression(spans) {
-  const usePresetDivisions = spans.every((span, rank) => span === defaultRankSpans[rank]);
   const thresholds = [];
   let minimum = 0;
   let invalidRank = null;
@@ -199,16 +357,36 @@ function rankProgression(spans) {
     if (invalidRank === null && !validSpan) invalidRank = rank;
     const middle = divisions.slice(1).map((_, index) => {
       if (!validSpan) return null;
-      const offset = usePresetDivisions
-        ? defaultDivisionOffsets[rank][index]
-        : Math.round(span * (index + 1) / divisions.length);
-      return minimum + offset;
+      return minimum + Math.round(span * (index + 1) / divisions.length);
     });
     thresholds.push([minimum, ...middle]);
     minimum = validSpan ? minimum + span : null;
   }
   thresholds.push([minimum]);
   return { thresholds, invalidRank };
+}
+
+function formatXP(xp) {
+  return `${xp.toLocaleString("en")} XP`;
+}
+
+function mountRankTrack(scale, label) {
+  scale.append(document.querySelector("#rank-track-template").content.cloneNode(true));
+  const bar = scale.querySelector(".progressBar");
+  bar.setAttribute("aria-label", label);
+  const labels = Array.from(scale.querySelectorAll(".marker"), (marker, index) => {
+    marker.style.setProperty("--position", `${rankMarkerPositions[index]}%`);
+    return marker.querySelector(".marker-xp");
+  });
+  return { bar, labels };
+}
+
+function renderRankTrackLabels(track, milestones) {
+  track.labels.forEach((label, index) => {
+    const xp = milestones[index];
+    const text = xp == null ? "—" : formatXP(xp);
+    if (label.textContent !== text) label.textContent = text;
+  });
 }
 
 function fitText(text, fits, minimum = 12) {
@@ -248,7 +426,7 @@ function fitHeading(label) {
 function paintRankAppearance(target, appearance, name = appearance.name) {
   const icon = target.querySelector(".roadMapIcon");
   const label = target.querySelector(".roadmap-rank-name");
-  const src = spriteSource(appearance.icon) ?? spriteSource("placeholder_rank.png");
+  const src = spriteSource(appearance.icon) ?? spriteSource("star_rank.png");
   if (icon.getAttribute("src") !== src) icon.src = src;
   if (label.textContent !== name) label.textContent = name;
   target.dataset.rankLabelStyle = appearance.labelStyle ?? "classic";
@@ -270,6 +448,8 @@ function paintRankAppearance(target, appearance, name = appearance.name) {
     ["buttonFill", "--roadmap-button-face"],
     ["buttonEdge", "--roadmap-button-edge"],
     ["buttonInk", "--roadmap-button-ink"],
+    ["progressFillStart", "--roadmap-progress-fill-start"],
+    ["progressFillEnd", "--roadmap-progress-fill-end"],
   ]) {
     target.style.setProperty(property, appearance[key] ?? "");
   }

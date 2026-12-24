@@ -8,16 +8,20 @@ const roadmapRanks = config?.ranks.map((rank, index) =>
 );
 const roadmapRewards = config ? seasonRewards(config) : [];
 let resetting = false;
-const journalLink = document.querySelector(".journal-link");
-const journalForm = document.querySelector(".journal-form");
-const journalTitle = document.querySelector("#journal-title");
-const journalDescription = document.querySelector("#journal-description");
-const journalXP = document.querySelector("#journal-xp");
-const journalXPLabel = document.querySelector("#journal-xp-label");
-const journalXPRange = document.querySelector("#journal-xp-range");
-const journalToast = document.querySelector(".journal-toast");
-const notesTrigger = document.querySelector(".notes-trigger");
-const notesDialog = document.querySelector(".notes-dialog");
+const mindspaceLink = document.querySelector(".mindspace-link");
+const mindspaceForm = document.querySelector(".mindspace-form");
+const mindspaceTitle = document.querySelector("#mindspace-title");
+const mindspaceDescription = document.querySelector("#mindspace-description");
+const mindspaceXP = document.querySelector("#mindspace-xp");
+const mindspaceXPLabel = document.querySelector("#mindspace-xp-label");
+const mindspaceXPRange = document.querySelector("#mindspace-xp-range");
+const mindspaceToast = document.querySelector(".mindspace-toast");
+const personalTrigger = document.querySelector(".personal-trigger");
+const personalDialog = document.querySelector(".personal-dialog");
+const mindspaceSwitcher = mountViewSwitcher("mindspace", "Mindspace", document.querySelectorAll(".mindspace-view"),
+  data?.mindspace, (view) => saveSeasonView("mindspace", view));
+const personalSwitcher = mountViewSwitcher("personal", "Personal", personalDialog.querySelectorAll(".personal-view"),
+  data?.personal, (view) => saveSeasonView("personal", view));
 const notesForm = document.querySelector(".notes-form");
 const noteInput = document.querySelector("#note-text");
 const notesEmpty = document.querySelector(".notes-empty");
@@ -33,17 +37,12 @@ const homeNextSeason = document.querySelector(".home-next-season");
 const homeSaveSeason = document.querySelector(".home-save-trigger");
 const roadmapProgress = document.querySelector(".roadmap-progress");
 const roadmapScale = roadmapProgress.querySelector(".roadmap-scale");
-const progressBar = document.querySelector(".progressBar");
+const roadmapTrack = mountRankTrack(roadmapScale, "XP in this rank");
 const resultsBoard = document.querySelector(".resultsBoard");
 const currentRankButton = document.querySelector(".roadmap-current-rank");
 const currentRankIcon = currentRankButton.querySelector("img");
 const currentRankLabel = currentRankButton.querySelector("span");
 const presentsArea = document.querySelector(".presentsArea");
-const rankMarkerPositions = [0, 100 / 3, 200 / 3, 100];
-const rankMarkers = document.querySelectorAll(".markersArea .marker");
-rankMarkers.forEach((marker, index) => {
-  marker.style.setProperty("--position", `${rankMarkerPositions[index]}%`);
-});
 const roadmapReward = document.querySelector(".roadmap-reward");
 const rewardIcon = roadmapReward.querySelector(".roadmap-reward-icon");
 const rewardTitle = roadmapReward.querySelector("#roadmap-reward-title");
@@ -55,17 +54,13 @@ const rewardContinue = roadmapReward.querySelector("button");
 roadmapReward.addEventListener("cancel", (event) => {
   if (roadmapReward.hasAttribute("data-promotion")) event.preventDefault();
 });
-const historyTrigger = document.querySelector(".history-trigger");
-const historyDialog = document.querySelector(".history-dialog");
-const historyEmpty = historyDialog.querySelector(".history-empty");
-const historyList = historyDialog.querySelector(".history-list");
-const resetTrigger = document.querySelector(".reset-trigger");
+const resetTrigger = document.querySelector("#reset-progress");
 const resetDialog = document.querySelector(".reset-dialog");
 const resetConfirm = resetDialog.querySelector(".reset-confirm");
 const resetStatus = resetDialog.querySelector(".reset-status");
 const leagueView = roadmapPage.querySelectorAll(".leagueView");
-const journalSeasonMessage = document.querySelector(".journal-season-message");
-const journalStartHint = document.querySelector(".journal-start-hint");
+const mindspaceSeasonMessage = document.querySelector(".mindspace-season-message");
+const mindspaceStartHint = document.querySelector(".mindspace-start-hint");
 const roadmapSeasonEnds = document.querySelector(".seasonEnds");
 const homeTimerLabel = document.querySelector("#home-timer-label");
 const homeTimerStatus = document.querySelector(".home-timer-status");
@@ -74,8 +69,8 @@ const homeCountdownValues = homeCountdown.querySelectorAll("b");
 let previewRank = null;
 let showingRewards = false;
 
-journalLink.onclick = function () {
-  if (data.newSeason?.expired) updateJournalLimits();
+mindspaceLink.onclick = function () {
+  if (data.newSeason?.expired) updateMindspaceLimits();
   PAGES[0].classList.add("hidden");
   PAGES[1].classList.remove("hidden");
 };
@@ -88,6 +83,7 @@ roadMap.onclick = function () {
 
 backBtn.forEach((btn) => {
   btn.addEventListener("click", () => {
+    mindspaceSwitcher.close();
     setRoadmapPattern(null);
     previewRank = null;
     PAGES.forEach((page, i) => {
@@ -100,44 +96,71 @@ backBtn.forEach((btn) => {
     fitHeading(homeSeasonName);
   });
 });
-historyTrigger.addEventListener("click", () => {
-  const entries = data.journal;
-  const items = document.createDocumentFragment();
-  for (const entry of entries) {
-    const item = document.createElement("li");
-    const text = document.createElement("div");
-    const title = document.createElement("strong");
-    const rating = document.createElement("span");
-    item.className = "history-entry";
-    title.textContent = entry.title;
-    text.append(title);
-    if (entry.description) {
-      const description = document.createElement("p");
-      description.textContent = entry.description;
-      description.className = "history-description";
-      text.append(description);
-    }
-    rating.className = "history-rating";
-    rating.textContent = entry.rating;
-    if (entry.rating?.startsWith("-")) rating.classList.add("loss");
-    item.append(text, rating);
-    items.append(item);
+document.addEventListener("keydown", (event) => {
+  if (event.key !== "Escape" || event.defaultPrevented || event.isComposing ||
+      event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+  const back = document.querySelector(".PAGE:not(.hidden) .backBtn");
+  if (!back) return;
+  if (event.repeat) {
+    event.preventDefault();
+    return;
   }
-  historyList.replaceChildren(items);
-  historyEmpty.classList.toggle("hidden", entries.length > 0);
-  historyList.classList.toggle("hidden", entries.length === 0);
-  historyDialog.showModal();
-  historyList.scrollTop = 0;
+  if (document.querySelector(":popover-open")) return;
+  const dialog = event.target.closest?.("dialog[open]");
+  if (dialog) {
+    event.preventDefault();
+    if (dialog.getAttribute("closedby") === "none") return;
+    if (dialog.requestClose) dialog.requestClose();
+    else if (dialog.dispatchEvent(new Event("cancel", { cancelable: true }))) dialog.close();
+    return;
+  }
+  if (document.querySelector("dialog[open]")) return;
+
+  event.preventDefault();
+  const goalBack = document.querySelector("#mindspace-goals:not(.hidden) [data-goal-back]");
+  if (back.classList.contains("mindspace-back") && goalBack) {
+    goalBack.click();
+    mindspaceSwitcher.toggle.focus({ preventScroll: true });
+    return;
+  }
+  back.click();
+  (back.classList.contains("roadmap-back") ? roadMap : mindspaceLink).focus({ preventScroll: true });
 });
 
-historyDialog.addEventListener("click", (event) => {
-  if (event.target === historyDialog) historyDialog.close();
-});
+mountHistory(document.querySelector(".history-trigger"), document.querySelector(".history-dialog"), () => data?.journal ?? []);
 
-resetTrigger.addEventListener("click", () => {
+const manage = document.querySelector("#manage");
+const confirmation = document.querySelector("#confirmation");
+const endSeason = document.querySelector("#end-season");
+let ending = false;
+manage.addEventListener("click", () => manage.hidePopover());
+function positionManage() {
+  const anchor = document.querySelector(".manage-trigger").getBoundingClientRect();
+  manage.style.top = anchor.bottom + 15 + "px";
+  const right = Math.max(10, innerWidth - anchor.right);
+  manage.style.right = right + "px";
+  manage.style.setProperty("--anchor", innerWidth - right - anchor.left - anchor.width / 2 - 3 + "px");
+}
+manage.addEventListener("beforetoggle", positionManage);
+window.addEventListener("resize", positionManage);
+function confirmSeasonAction(early) {
+  ending = early;
   resetStatus.textContent = "";
+  document.querySelector("#reset-title").textContent = early ? "End season early?" : "Reset your progress?";
+  document.querySelector("#reset-description").textContent = early
+    ? "Finish now with your current XP. Your planner, notes and history will stay."
+    : "Permanently delete your season, tasks, goals, habits, reminders, notebooks, notes, history and uploaded images.";
+  const phrase = early ? "CONFIRM" : "RESET PROGRESS";
+  document.querySelector("#confirmation-label").textContent = "Type " + phrase + " to continue";
+  confirmation.value = "";
+  resetConfirm.textContent = "Confirm";
+  resetConfirm.disabled = true;
+  confirmation.oninput = () => resetConfirm.disabled = confirmation.value !== phrase;
   resetDialog.showModal();
-});
+  confirmation.focus();
+}
+resetTrigger.onclick = () => confirmSeasonAction(false);
+endSeason.onclick = () => confirmSeasonAction(true);
 resetDialog.addEventListener("click", (event) => {
   if (event.target === resetDialog) resetDialog.close();
 });
@@ -146,7 +169,8 @@ resetConfirm.addEventListener("click", async () => {
   resetConfirm.disabled = true;
   resetting = true;
   try {
-    await replaceSeasonData(savedSeason.raw, null);
+    if (ending) await finishSeason(true);
+    else await plannerStore.replace(savedSeason.raw, null);
     location.reload();
   } catch (error) {
     resetting = false;
@@ -156,6 +180,8 @@ resetConfirm.addEventListener("click", async () => {
 });
 window.addEventListener("storage", (event) => {
   if (event.storageArea !== localStorage || (event.key !== "data" && event.key !== null)) return;
+  const raw = localStorage.getItem("data");
+  if (raw === savedSeason.raw || syncExternalSeasonViews(raw)) return;
   if (!setupPage.classList.contains("hidden")) {
     setupStatus.textContent = "Your save changed in another tab.";
     return;
@@ -166,47 +192,75 @@ window.addEventListener("storage", (event) => {
 
 homeNextSeason.addEventListener("click", showSeasonSetup);
 
-journalForm.addEventListener("change", (event) => {
-  if (event.target.name === "journal-mode") updateJournalLimits();
+mindspaceForm.addEventListener("change", (event) => {
+  if (event.target.name === "mindspace-mode") updateMindspaceLimits();
 });
-journalForm.addEventListener("input", (event) =>
+mindspaceForm.addEventListener("input", (event) =>
   event.target.setCustomValidity(""),
 );
-journalXP.addEventListener("input", () => clampXPInput(journalXP));
-journalForm.addEventListener("submit", (event) => {
+mindspaceXP.addEventListener("blur", () => clampXPInput(mindspaceXP));
+mindspaceForm.addEventListener("submit", (event) => {
   event.preventDefault();
   const season = data.newSeason;
   if (!season?.expired || season.result || Date.now() >= season.expired * 1000) return;
-  const sign = updateJournalLimits();
-  const title = journalTitle.value.trim();
-  const description = journalDescription.value.trim();
+  const sign = updateMindspaceLimits();
+  const title = mindspaceTitle.value.trim();
+  const description = mindspaceDescription.value.trim();
   if (!title) {
-    journalTitle.setCustomValidity("Please fill out this field.");
-    journalTitle.reportValidity();
+    mindspaceTitle.setCustomValidity("Please fill out this field.");
+    mindspaceTitle.reportValidity();
     return;
   }
-  if (!journalXP.reportValidity()) return;
+  if (!mindspaceXP.reportValidity()) return;
 
-  const xp = journalXP.valueAsNumber;
-  const previousXP = season.points;
-  setSeasonXP(season, previousXP + (sign === "+" ? xp : -xp));
-  const rating = `${sign}${Math.abs(season.points - previousXP)}`;
-  data.journal.push({ title, description, rating });
-  saveData();
-  journalTitle.value = "";
-  journalDescription.value = "";
-  journalXP.value = "";
-  updateJournalLimits();
-  journalToast.classList.toggle("loss", sign === "-" ? true : false);
-  journalToast.textContent = `Entry saved ${rating} XP`;
-  journalToast.classList.add("visible");
+  const xp = mindspaceXP.valueAsNumber;
+  const rating = recordXP({ title, description }, sign === "+" ? xp : -xp);
+  mindspaceTitle.value = "";
+  mindspaceDescription.value = "";
+  mindspaceXP.value = "";
+  updateMindspaceLimits();
+  mindspaceToast.classList.toggle("loss", sign === "-" ? true : false);
+  mindspaceToast.textContent = `Entry saved ${rating} XP`;
+  mindspaceToast.classList.add("visible");
   clearTimeout(toastTimeout);
   toastTimeout = setTimeout(
-    () => journalToast.classList.remove("visible"),
+    () => mindspaceToast.classList.remove("visible"),
     2700,
   );
   showPendingRewards(season);
 });
+
+function recordXP(entry, delta) {
+  const season = data.newSeason;
+  const points = season.points, peak = season.maxPoints;
+  if (delta) setSeasonXP(season, points + delta);
+  const rating = (delta < 0 ? "-" : "+") + Math.abs(season.points - points);
+  data.journal.push({ ...entry, rating });
+  try {
+    saveData();
+  } catch (error) {
+    data.journal.pop();
+    season.points = points;
+    season.maxPoints = peak;
+    throw error;
+  }
+  return rating;
+}
+
+async function finishSeason(early) {
+  await planner.flush();
+  const season = data.newSeason;
+  const originalDeadline = season.expired;
+  if (early) season.expired = Math.floor(Date.now() / 1000);
+  season.result = { points: season.points, date: new Date(season.expired * 1000).toLocaleDateString("en-GB") };
+  try {
+    saveData();
+  } catch (error) {
+    delete season.result;
+    season.expired = originalDeadline;
+    throw error;
+  }
+}
 
 function clampXPInput(input) {
   if (input.validity.rangeUnderflow) {
@@ -216,44 +270,46 @@ function clampXPInput(input) {
   }
 }
 
-function updateJournalLimits() {
-  const sign = journalForm.elements["journal-mode"].value;
+function updateMindspaceLimits() {
+  const sign = mindspaceForm.elements["mindspace-mode"].value;
   const points = Math.max(0, data.newSeason.points);
   const rank = getRank(points);
   const { gainMin, gainMax, lossMin, lossMax } = config.limits[rank];
   const gain = sign === "+";
   const min = gain ? gainMin : lossMin;
   const max = gain ? gainMax : lossMax;
-  journalXP.min = min;
-  journalXP.max = max;
-  clampXPInput(journalXP);
-  journalXPLabel.textContent = gain ? "XP to gain" : "XP to lose";
-  journalXPLabel.innerHTML += `<span class="required">*</span>`;
-  journalXPRange.textContent = `Min ${min} XP · Max ${max} XP`;
-  journalTitle.placeholder = gain ? "Went to the gym" : "Stayed up too late";
-  journalForm.dataset.mode = gain ? "gain" : "loss";
+  mindspaceXP.min = min;
+  mindspaceXP.max = max;
+  if (document.activeElement !== mindspaceXP) clampXPInput(mindspaceXP);
+  mindspaceXPLabel.textContent = gain ? "XP to gain" : "XP to lose";
+  mindspaceXPLabel.innerHTML += `<span class="required">*</span>`;
+  mindspaceXPRange.textContent = `Min ${min} XP · Max ${max} XP`;
+  mindspaceTitle.placeholder = gain ? "Went to the gym" : "Stayed up too late";
+  mindspaceForm.dataset.mode = gain ? "gain" : "loss";
   return sign;
 }
 
-notesTrigger.addEventListener("click", () => {
+personalTrigger.addEventListener("click", () => {
   renderNotes();
-  notesDialog.showModal();
-  positionNotesDialog();
+  personalDialog.showModal();
+  positionPersonalDialog();
+  personalSwitcher.toggle.focus({ preventScroll: true });
 });
-window.addEventListener("resize", positionNotesDialog);
-window.addEventListener("scroll", positionNotesDialog, { passive: true });
-new ResizeObserver(positionNotesDialog).observe(notesTrigger.closest(".journal-header"));
+window.addEventListener("resize", positionPersonalDialog);
+window.addEventListener("scroll", positionPersonalDialog, { passive: true });
+new ResizeObserver(positionPersonalDialog).observe(personalTrigger.closest(".mindspace-header"));
 
-function positionNotesDialog() {
-  if (!notesDialog.open) return;
-  const { bottom, right, width } = notesTrigger.getBoundingClientRect();
-  notesDialog.style.setProperty("--notes-top", `${Math.max(14, bottom + 14)}px`);
-  notesDialog.style.setProperty("--notes-anchor-right", `${right}px`);
-  notesDialog.style.setProperty("--notes-anchor-half", `${width / 2}px`);
+function positionPersonalDialog() {
+  if (!personalDialog.open) return;
+  const { bottom, right, width } = personalTrigger.getBoundingClientRect();
+  personalDialog.style.setProperty("--personal-top", `${Math.max(14, bottom + 14)}px`);
+  personalDialog.style.setProperty("--personal-anchor-right", `${right}px`);
+  personalDialog.style.setProperty("--personal-anchor-half", `${width / 2}px`);
 }
 
-notesDialog.addEventListener("click", (event) => {
-  if (event.target === notesDialog) notesDialog.close();
+personalDialog.addEventListener("close", personalSwitcher.close);
+personalDialog.addEventListener("click", (event) => {
+  if (event.target === personalDialog) personalDialog.close();
 });
 noteInput.addEventListener("input", () => noteInput.setCustomValidity(""));
 notesForm.addEventListener("submit", (event) => {
@@ -264,7 +320,7 @@ notesForm.addEventListener("submit", (event) => {
     noteInput.reportValidity();
     return;
   }
-  data.notes.push(text);
+  data.notes.push({text,checked:false});
   saveData();
   noteInput.value = "";
   renderNotes();
@@ -272,21 +328,57 @@ notesForm.addEventListener("submit", (event) => {
 });
 
 function renderNotes() {
-  const items = data.notes.map((text, index) => {
+  const items = data.notes.map((value, index) => {
+    const note = typeof value === "string" ? {text:value,checked:false} : value;
     const item = document.createElement("li");
-    const label = document.createElement("span");
+    const check = document.createElement("input");
+    check.type = "checkbox";
+    check.checked = note.checked;
+    check.ariaLabel = "Mark note as done";
+    const label = document.createElement("textarea");
+    label.rows = 1;
+    label.ariaLabel = "Note";
+    label.value = note.text;
+    const done = document.createElement("del");
+    done.textContent = note.text;
+    function persist() {
+      data.notes[index] = note;
+      saveData();
+    }
+    check.onchange = () => {
+      note.checked = check.checked;
+      done.textContent = note.text;
+      if (note.checked) label.replaceWith(done);
+      else done.replaceWith(label);
+      persist();
+    };
+    label.oninput = () => {
+      if (note.checked || !label.value.trim()) return;
+      note.text = label.value;
+      persist();
+    };
+    label.onblur = () => label.value = note.text;
+    label.onkeydown = event => {
+      if (event.key === "Enter" && !event.shiftKey) {
+        event.preventDefault();
+        label.blur();
+      }
+    };
     const remove = document.createElement("button");
-    label.textContent = text;
     remove.type = "button";
-    remove.textContent = "×";
-    remove.setAttribute("aria-label", `Remove note: ${text}`);
+    remove.className = "note-delete";
+    remove.ariaLabel = "Delete note";
+    const icon = document.createElement("img");
+    icon.src = "img/trash_icon.svg";
+    icon.alt = "";
+    remove.append(icon);
     remove.addEventListener("click", () => {
       data.notes.splice(index, 1);
       saveData();
       renderNotes();
       noteInput.focus();
     });
-    item.append(label, remove);
+    item.append(check, note.checked ? done : label, remove);
     return item;
   });
   notesList.replaceChildren(...items);
@@ -305,9 +397,9 @@ function seasonStarted() {
   const season = data.newSeason;
   if (season?.result) {
     homeNextSeason.classList.remove("hidden");
-    homeSaveSeason.classList.remove("hidden");
-    journalSeasonMessage.textContent = "Season finished";
-    journalStartHint.textContent = "You can still add tasks in Notes.";
+    endSeason.disabled = true;
+    mindspaceSeasonMessage.textContent = "Season finished";
+    mindspaceStartHint.textContent = "Start a new season to use Entries.";
     const endDate = formatSeasonEnd(season.expired);
     homeTimerLabel.textContent = "Season ended";
     homeTimerStatus.textContent = endDate;
@@ -319,7 +411,7 @@ function seasonStarted() {
     const previousPeak = season.maxPoints;
     setSeasonXP(season, previousXP);
     if (season.points !== previousXP || season.maxPoints !== previousPeak) saveData();
-    updateJournalLimits();
+    updateMindspaceLimits();
     document.querySelectorAll(".finish_season").forEach((el) => el.remove());
     document
       .querySelectorAll(".start_season")
@@ -347,12 +439,12 @@ function seasonStarted() {
       });
 
       if (secondsLeft === 0) {
-        season.result = {
-          points: season.points,
-          date: new Date(season.expired * 1000).toLocaleDateString("en-GB"),
-        };
-        saveData();
-        location.reload();
+        resetting = true;
+        finishSeason(false).then(() => location.reload()).catch(error => {
+          resetting = false;
+          homeTimerStatus.textContent = error.message;
+          homeTimerStatus.classList.remove("hidden");
+        });
         return;
       }
 
@@ -364,10 +456,42 @@ function seasonStarted() {
     }, 1000);
   }
 }
-function saveData() {
-  if (resetting) return;
-  const raw = JSON.stringify(data);
+function syncExternalSeasonViews(raw) {
+  if (!data || !raw || !savedSeason.raw) return false;
+  try {
+    const previous = JSON.parse(savedSeason.raw);
+    const latest = JSON.parse(raw);
+    const views = seasonViewPreferences(latest);
+    for (const scope of Object.keys(views)) {
+      delete previous[scope];
+      delete latest[scope];
+    }
+    if (JSON.stringify(previous) !== JSON.stringify(latest)) return false;
+    Object.assign(data, views);
+    savedSeason.raw = raw;
+    mindspaceSwitcher.restore(views.mindspace);
+    personalSwitcher.restore(views.personal);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function saveSeasonView(scope, view) {
+  if (!data) return;
+  try {
+    saveData({ [scope]: view });
+  } catch {
+    // The switcher stays usable for this visit if storage is unavailable.
+  }
+}
+
+function saveData(viewChange) {
+  const current = localStorage.getItem("data");
+  if (current !== savedSeason.raw && !syncExternalSeasonViews(current)) throw Error("Season changed in another tab.");
+  const raw = JSON.stringify(viewChange ? { ...data, ...viewChange } : data);
   localStorage.setItem("data", raw);
+  if (viewChange) Object.assign(data, viewChange);
   savedSeason.raw = raw;
 }
 function getRank(points) {
@@ -432,7 +556,7 @@ function renderRoadmap() {
 
   const division = rankDivisions[earnedRank].findLastIndex((xp) => points >= xp);
   const label = formatRankLabel(earnedRank, division);
-  const icon = spriteSource(roadmapRanks[earnedRank].icon) ?? spriteSource("placeholder_rank.png");
+  const icon = spriteSource(roadmapRanks[earnedRank].icon) ?? spriteSource("star_rank.png");
   if (currentRankIcon.getAttribute("src") !== icon) currentRankIcon.src = icon;
   currentRankLabel.textContent = label;
   currentRankButton.setAttribute("aria-label", `Go to current rank: ${label}`);
@@ -448,9 +572,7 @@ function renderRankProgress(rank, points, season) {
   const start = rankThresholds[rank];
   const end = rankThresholds[rank + 1];
   const milestones = [...rankDivisions[rank], end];
-  rankMarkers.forEach((marker, index) => {
-    marker.querySelector(".marker-xp").textContent = formatXP(milestones[index]);
-  });
+  renderRankTrackLabels(roadmapTrack, milestones);
   const toPercent = (xp) => {
     const value = Math.max(start, Math.min(xp, end));
     const index = milestones.findIndex((milestone, i) => i > 0 && value <= milestone);
@@ -459,6 +581,7 @@ function renderRankProgress(rank, points, season) {
       fraction * (rankMarkerPositions[index] - rankMarkerPositions[index - 1]);
   };
   const peak = Math.max(points, season.maxPoints ?? points);
+  const { bar: progressBar } = roadmapTrack;
   progressBar.style.setProperty("--current", `${toPercent(points)}%`);
   progressBar.style.setProperty("--peak", `${toPercent(peak)}%`);
   progressBar.setAttribute("aria-valuemin", start);
@@ -545,10 +668,6 @@ function hasCollectedReward(season, reward) {
   return season.collectedPresents.includes(reward.id);
 }
 
-function formatXP(xp) {
-  return `${xp.toLocaleString("en")} XP`;
-}
-
 function formatRankLabel(rank, division) {
   const name = roadmapRanks[rank].name;
   return rank === omegaRank ? name : `${name} ${divisions[division]}`;
@@ -591,11 +710,12 @@ function showRoadmapReward(reward, review = false) {
   roadmapReward.toggleAttribute("data-omega-promotion", Boolean(promotion) && reward.rank === omegaRank);
   if (promotion) roadmapReward.setAttribute("closedby", "none");
   else roadmapReward.removeAttribute("closedby");
-  rewardXP.textContent = formatRewardMilestone(reward);
+  rewardXP.hidden = !!reward.planner;
+  rewardXP.textContent = reward.planner ? "" : formatRewardMilestone(reward);
   const icon = promotion
     ? promotion.icon ?? roadmapRanks[reward.rank].icon
     : reward.promotion ? "promotion_present_ticked.png" : "present_power.png";
-  rewardIcon.src = spriteSource(icon) ?? spriteSource("placeholder_rank.png");
+  rewardIcon.src = spriteSource(icon) ?? spriteSource("star_rank.png");
   rewardTitle.textContent = promotion ? "PROMOTION!" : review ? "Reward" : "Reward unlocked!";
   rewardText.textContent = promotion?.description ?? reward.text;
   promotionDescription.textContent = promotion ? reward.text : "";
@@ -621,9 +741,13 @@ async function initializeSeason() {
     if (spritesUnavailable) setupStatus.textContent = "Image storage is unavailable. Built-in designs are still available.";
     return;
   }
+  if (!data.newSeason?.result && data.newSeason?.expired * 1000 > Date.now()) {
+    preloadSeasonRanks(roadmapRanks);
+  }
   document.querySelectorAll("[data-season-name]").forEach((label) => {
     label.textContent = config.name;
   });
+  await planner.start();
   PAGES[0].classList.remove("hidden");
   fitHeading(homeSeasonName);
   seasonStarted();

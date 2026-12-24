@@ -4,7 +4,11 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <link rel="shortcut icon" href="branding/favicon.png" type="image/x-icon" />
-    <link rel="stylesheet" href="css/style.css" />
+    <link rel="preload" href="fonts/NotoSans.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="fonts/LilitaOne.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="css/style.css?v=1.1.0-history" />
+    <link rel="stylesheet" href="css/planner.css?v=1.1.0-noto" />
+    <link rel="stylesheet" href="css/journal.css?v=1.1.0-noto" />
     <title>Ascendio</title>
     <!-- Productivity mastery -->
   </head>
@@ -14,14 +18,18 @@
       <div class="home-actions">
         <button class="history-trigger raised-button" type="button" aria-haspopup="dialog" aria-controls="history-dialog">
           <span>History</span>
-          <img src="img/history_icon.svg" alt="" width="20" height="20">
+          <img src="img/history_icon.svg?v=1.1.0" alt="" width="23" height="23">
         </button>
-        <button class="home-save-trigger raised-button hidden" type="button" aria-haspopup="dialog" aria-controls="season-save-dialog">
-          <span class="save-icon" aria-hidden="true"></span> Save season
+        <button class="reminder-trigger raised-button hidden" type="button" aria-label="Reminders" aria-haspopup="dialog">
+          <img src="img/reminders_icon.svg" alt="" width="20" height="20">
+          <span>Reminders</span><b></b>
         </button>
-        <button class="reset-trigger raised-button" type="button" aria-haspopup="dialog" aria-controls="reset-dialog">
-          Reset progress
-        </button>
+        <button class="manage-trigger raised-button" popovertarget="manage">Manage <img src="img/manage_icon.svg" width="20" height="20" alt=""></button>
+        <div id="manage" popover>
+          <button class="home-save-trigger" aria-haspopup="dialog" aria-controls="season-save-dialog"><img src="img/save_icon.svg" alt="">Save &amp; Load profile data</button>
+          <button id="end-season"><img src="img/season_icon.svg" alt="">End season early</button>
+          <button id="reset-progress"><img src="img/trash_icon.svg" alt="">Reset progress</button>
+        </div>
       </div>
       <header class="home-season">
         <p>Mastery season</p>
@@ -32,9 +40,9 @@
         </div>
       </header>
       <nav class="home-folders" aria-label="Main menu">
-        <button class="folder journal-link raised-button" type="button">
-          <span>Journal</span>
-          <img src="img/journal_icon.svg" alt="" width="81" height="89" />
+        <button class="folder mindspace-link raised-button" type="button">
+          <span>Mindspace</span>
+          <img src="img/mindspace_icon.svg" alt="" width="84" height="82" />
         </button>
         <button class="folder roadMap raised-button" type="button">
           <span>Roadmap</span>
@@ -93,6 +101,10 @@
         <div class="history-panel">
           <header class="history-header">
             <h2 id="history-title">History</h2>
+            <div class="history-scroll-controls hidden" role="group" aria-label="Scroll History">
+              <button class="history-scroll-up history-control" type="button" aria-label="Scroll up" aria-controls="history-list"><span class="history-arrow" aria-hidden="true"></span></button>
+              <button class="history-scroll-down history-control" type="button" aria-label="Scroll down" aria-controls="history-list"><span class="history-arrow" aria-hidden="true"></span></button>
+            </div>
             <form method="dialog">
               <button
                 class="history-close"
@@ -105,7 +117,13 @@
             </form>
           </header>
           <p class="history-empty">No tasks saved yet.</p>
-          <ul class="history-list hidden" aria-label="Saved tasks"></ul>
+          <ul class="history-list hidden" id="history-list" aria-label="Saved tasks" tabindex="-1"></ul>
+          <nav class="history-pagination hidden" aria-label="History pages">
+            <button class="history-previous history-control" type="button" aria-label="Previous page" aria-controls="history-list"><span class="history-arrow" aria-hidden="true"></span></button>
+            <select aria-label="History page" aria-controls="history-list"></select>
+            <span class="history-page-total"></span>
+            <button class="history-next history-control" type="button" aria-label="Next page" aria-controls="history-list"><span class="history-arrow" aria-hidden="true"></span></button>
+          </nav>
         </div>
       </dialog>
       <dialog
@@ -117,9 +135,10 @@
         <form method="dialog" class="reset-panel">
           <h2 id="reset-title">Reset your progress?</h2>
           <p id="reset-description">
-            This will permanently delete your season progress, journal entries,
+            This will permanently delete your season progress, Mindspace entries,
             notes, and all uploaded images.
           </p>
+          <label><span id="confirmation-label"></span><input id="confirmation" autocomplete="off" spellcheck="false"></label>
           <p class="reset-status" role="status"></p>
           <div class="reset-actions">
             <button type="submit" autofocus>Cancel</button>
@@ -130,111 +149,137 @@
         </form>
       </dialog>
     </div>
-    <!-- !Journal -->
-    <div class="PAGE journal-page hidden">
-      <header class="journal-header">
-        <button class="backBtn journal-back raised-button" type="button">
+    <!-- !Mindspace -->
+    <div class="PAGE mindspace-page hidden">
+      <header class="mindspace-header">
+        <button class="backBtn mindspace-back raised-button" type="button">
           <span class="back-icon" aria-hidden="true"></span>
           Home
         </button>
-        <h1>Journal</h1>
+        <div class="mindspace-title">
+          <button class="storage-info" type="button" aria-label="About local storage" aria-describedby="storage-tip">i</button>
+          <div role="tooltip" id="storage-tip">Mindspace saves your data in this browser on this device. Ascendio doesn’t upload it. Anyone with access to this browser profile or an exported file can read it.</div>
+          <h1>Mindspace</h1>
+        </div>
         <button
-          class="notes-trigger raised-button"
+          class="personal-trigger raised-button"
           type="button"
           aria-haspopup="dialog"
-          aria-controls="notes-dialog"
+          aria-controls="personal-dialog"
         >
-          Notes
+          Personal<span class="personal-count" hidden></span>
         </button>
       </header>
-      <div class="journal-locked finish_season">
-        <p class="journal-season-message">Season not started</p>
-        <p class="journal-start-hint">Start a season in Roadmap to log XP.</p>
-      </div>
-      <form class="journal-form start_season hidden">
-        <fieldset class="journal-modes">
-          <legend>Entry type</legend>
-          <div class="journal-options">
-            <label class="journal-mode">
-              <input type="radio" name="journal-mode" value="+" checked />
-              <span aria-hidden="true">+</span> Good habit
-            </label>
-            <label class="journal-mode journal-mode-loss">
-              <input type="radio" name="journal-mode" value="-" />
-              <span aria-hidden="true">−</span> Setback
-            </label>
+      <div class="mindspace-hub">
+        <div class="view-switcher" id="mindspace-switcher"></div>
+        <section class="mindspace-view" id="mindspace-entries" aria-label="Entries">
+          <div class="mindspace-locked finish_season">
+            <p class="mindspace-season-message">Season not started</p>
+            <p class="mindspace-start-hint">Start a season in Roadmap to log XP.</p>
           </div>
-        </fieldset>
-        <label class="journal-field">
-          <span>Title <span class="required">*</span></span>
-          <input
-            id="journal-title"
-            type="text"
-            placeholder="Went to the gym"
-            required
-          />
-        </label>
-        <label class="journal-field">
-          <span>Description</span>
-          <textarea
-            id="journal-description"
-            rows="3"
-            placeholder="How did it go?"
-          ></textarea>
-        </label>
-        <div class="journal-footer">
-          <label class="journal-field">
-            <span id="journal-xp-label">XP to gain</span>
-            <input
-              id="journal-xp"
-              type="number"
-              step="1"
-              aria-describedby="journal-xp-range"
-              required
-            />
-            <span id="journal-xp-range" aria-live="polite"></span>
-          </label>
-          <button class="journal-save raised-button" type="submit">
-            Save entry
-          </button>
-        </div>
-      </form>
+          <form class="mindspace-form start_season hidden">
+            <fieldset class="mindspace-modes">
+              <legend>Entry type</legend>
+              <div class="mindspace-options">
+                <label class="mindspace-mode">
+                  <input type="radio" name="mindspace-mode" value="+" checked />
+                  <span aria-hidden="true">+</span> Good habit
+                </label>
+                <label class="mindspace-mode mindspace-mode-loss">
+                  <input type="radio" name="mindspace-mode" value="-" />
+                  <span aria-hidden="true">−</span> Setback
+                </label>
+              </div>
+            </fieldset>
+            <label class="mindspace-field">
+              <span>Title <span class="required">*</span></span>
+              <input
+                id="mindspace-title"
+                type="text"
+                placeholder="Went to the gym"
+                required
+              />
+            </label>
+            <label class="mindspace-field">
+              <span>Description</span>
+              <textarea
+                id="mindspace-description"
+                rows="3"
+                placeholder="How did it go?"
+              ></textarea>
+            </label>
+            <div class="mindspace-footer">
+              <label class="mindspace-field">
+                <span id="mindspace-xp-label">XP to gain</span>
+                <input
+                  id="mindspace-xp"
+                  type="number"
+                  step="1"
+                  aria-describedby="mindspace-xp-range"
+                  required
+                />
+                <span id="mindspace-xp-range" aria-live="polite"></span>
+              </label>
+              <button class="mindspace-save raised-button" type="submit">
+                Save entry
+              </button>
+            </div>
+          </form>
+        </section>
+        <section class="mindspace-view hidden" id="mindspace-tasks" aria-label="Tasks">
+          <p class="hub-empty">Your tasks will appear here.</p>
+        </section>
+        <section class="mindspace-view hidden" id="mindspace-goals" aria-label="Goals">
+          <p class="hub-empty">Your goals will appear here.</p>
+        </section>
+      </div>
       <dialog
-        id="notes-dialog"
-        class="notes-dialog"
-        aria-labelledby="notes-title"
+        id="personal-dialog"
+        class="personal-dialog"
+        aria-labelledby="personal-title"
       >
-        <div class="notes-panel">
-          <header class="notes-header">
-            <h2 id="notes-title">Notes</h2>
+        <div class="personal-panel">
+          <header class="personal-header">
+            <h2 id="personal-title" class="visually-hidden">Personal</h2>
+            <div class="view-switcher" id="personal-switcher"></div>
             <form method="dialog">
               <button
-                class="notes-close"
+                class="personal-close"
                 type="submit"
-                aria-label="Close Notes"
+                aria-label="Close Personal"
               >
                 ×
               </button>
             </form>
           </header>
-          <form class="notes-form">
-            <label class="journal-field">
-              <span>Task for later</span>
-              <input
-                id="note-text"
-                type="text"
-                placeholder="Pick up groceries"
-                required
-                autofocus
-              />
-            </label>
-            <button class="notes-add raised-button" type="submit">Add</button>
-          </form>
-          <p class="notes-empty">No notes yet.</p>
-          <ul class="notes-list hidden" aria-label="Saved notes"></ul>
+          <section class="personal-view" id="personal-notes" aria-label="Notes">
+            <form class="notes-form">
+              <label class="mindspace-field">
+                <span>Task for later</span>
+                <input
+                  id="note-text"
+                  type="text"
+                  placeholder="Pick up groceries"
+                  required
+                />
+              </label>
+              <button class="notes-add raised-button" type="submit">Add</button>
+            </form>
+            <p class="notes-empty">No notes yet.</p>
+            <ul class="notes-list hidden" aria-label="Saved notes"></ul>
+          </section>
+          <section class="personal-view hidden" id="personal-reminders" aria-label="Reminders">
+            <p class="hub-empty">Loading reminders…</p>
+          </section>
+          <section class="personal-view hidden" id="personal-habits" aria-label="Habits">
+            <p class="hub-empty">Loading habits…</p>
+          </section>
+          <section class="personal-view hidden" id="personal-journal" aria-label="Journal">
+            <p class="hub-empty">Loading notebooks…</p>
+          </section>
         </div>
       </dialog>
-      <p class="journal-toast" role="status"></p>
+      <p class="mindspace-toast" role="status"></p>
     </div>
     <section class="PAGE hidden leagueMenu" aria-labelledby="roadmap-title">
       <canvas class="roadmap-pattern hidden" aria-hidden="true"></canvas>
@@ -270,16 +315,6 @@
           </div>
           <div class="roadmap-scale">
             <div class="presentsArea" aria-label="Rewards"></div>
-            <div class="progressBar" role="progressbar" aria-label="XP in this rank">
-              <div class="filled"></div>
-              <div class="lost"></div>
-            </div>
-            <div class="markersArea" aria-hidden="true">
-              <span class="marker"><span class="marker-division">I</span><span class="marker-xp"></span></span>
-              <span class="marker"><span class="marker-division">II</span><span class="marker-xp"></span></span>
-              <span class="marker"><span class="marker-division">III</span><span class="marker-xp"></span></span>
-              <span class="marker"><span class="marker-xp"></span></span>
-            </div>
           </div>
         </section>
       </div>
@@ -289,6 +324,7 @@
         <!-- <h1 id="season-setup-title">Create a season</h1> -->
         <h1 id="season-setup-title"><img class="setup-logo" src="branding/ascendio.png" width="507" height="416" alt="Ascendio"></h1>
         <p class="setup-intro">Set your goals, design your ranks and choose what to celebrate.</p>
+        <p class="setup-version">Version 1.1.0</p>
         <button class="setup-home hidden" type="button">Back to Home</button>
       </header>
       <form class="setup-form" novalidate>
@@ -306,12 +342,16 @@
             </label>
           </div>
           <button class="setup-save-trigger" type="button" aria-haspopup="dialog" aria-controls="season-save-dialog">
-            <span class="save-icon" aria-hidden="true"></span> Load a season
+            <span class="save-icon" aria-hidden="true"></span> Load profile data
           </button>
         </section>
         <section class="setup-card setup-ranks" aria-labelledby="setup-ranks-title">
-          <div class="setup-rank-heading">
-            <h2 id="setup-ranks-title">Rank Editor</h2>
+          <h2 id="setup-ranks-title">Rank Editor</h2>
+          <div class="setup-fields setup-rank-heading">
+            <label>
+              <span class="setup-label-icon setup-label-theme">Design theme</span>
+              <select name="designTheme"></select>
+            </label>
             <label>Choose a rank<select name="rank"></select></label>
           </div>
           <div class="setup-workspace">
@@ -323,12 +363,15 @@
                 <div class="roadmap-rank">
                   <button class="leagueView raised-button" type="button" aria-label="Previous rank" disabled><span aria-hidden="true"></span></button>
                   <div class="roadmapLogo">
-                    <img class="roadMapIcon" src="ranks/placeholder_rank.png" alt="" draggable="false">
+                    <img class="roadMapIcon" src="ranks/star_rank.png" alt="" draggable="false">
                     <span class="roadmap-rank-name"></span>
                   </div>
                   <button class="leagueView raised-button" type="button" aria-label="Next rank"><span aria-hidden="true"></span></button>
                 </div>
-                <span class="setup-preview-xp"></span>
+                <div class="roadmap-progress setup-preview-progress">
+                  <div class="roadmap-scale"></div>
+                </div>
+                <p class="setup-preview-omega hidden"></p>
               </div>
             </figure>
             <div class="setup-rank-fields"></div>
@@ -344,14 +387,17 @@
     <dialog class="season-save-dialog" id="season-save-dialog" aria-labelledby="season-save-title">
       <div class="season-save-panel">
         <form class="season-save-close" method="dialog"><button class="history-close" type="submit" aria-label="Close" autofocus>×</button></form>
-        <h2 id="season-save-title">Save season</h2>
+        <h2 id="season-save-title">Save &amp; Load profile data</h2>
         <form class="season-export-form">
           <label>File name<input name="filename" type="text" maxlength="100" required></label>
           <button type="submit">Download JSON</button>
         </form>
         <form class="season-import-form">
-          <label>Season file<input name="season_file" type="file" accept=".json,application/json" required></label>
-          <p class="season-replace-hint">Loading a file replaces the current season, journal, and notes.</p>
+          <label>Load profile data JSON<input name="season_file" type="file" accept=".json,application/json" required></label>
+          <p class="season-replace-hint">Loading a file replaces the current season, Mindspace entries, and notes.</p>
+          <label class="planner-import hidden">Tasks, goals, habits, reminders and notebooks
+            <select name="planner"><option value="">Choose how to import…</option><option value="replace">Replace local planner with imported data</option><option value="keep">Keep my local planner</option><option value="merge">Merge · keep local records on conflict</option></select>
+          </label>
           <button type="submit">Load JSON</button>
         </form>
         <p class="season-save-status" role="status"></p>
@@ -374,11 +420,87 @@
         </form>
       </div>
     </dialog>
-    <script src="js/sprites.js"></script>
-    <script src="js/season-rules.js"></script>
+    <template id="view-switcher-template">
+      <div class="view-switcher-bar">
+        <button class="view-switcher-prev" type="button"><span class="view-switcher-arrow" aria-hidden="true"></span></button>
+        <button class="view-switcher-toggle" type="button" aria-expanded="false">
+          <span class="view-switcher-content">
+            <span class="view-switcher-icon" aria-hidden="true"></span><span class="view-switcher-name" aria-live="polite"></span>
+          </span>
+        </button>
+        <button class="view-switcher-next" type="button"><span class="view-switcher-arrow" aria-hidden="true"></span></button>
+      </div>
+      <div class="view-switcher-options" popover="manual"></div>
+    </template>
+    <template id="rank-track-template">
+      <div class="progressBar" role="progressbar">
+        <div class="filled"></div>
+        <div class="lost"></div>
+      </div>
+      <div class="markersArea" aria-hidden="true">
+        <span class="marker"><span class="marker-division">I</span><span class="marker-xp"></span></span>
+        <span class="marker"><span class="marker-division">II</span><span class="marker-xp"></span></span>
+        <span class="marker"><span class="marker-division">III</span><span class="marker-xp"></span></span>
+        <span class="marker"><span class="marker-xp"></span></span>
+      </div>
+    </template>
+    <script src="js/sprites.js?v=1.1.0-star"></script>
+    <script src="js/season-rules.js?v=1.1.0-release"></script>
     <script src="js/canvas.js"></script>
-    <script src="js/season-setup.js"></script>
-    <script src="js/main.js"></script>
-    <script src="js/season-saves.js"></script>
+    <script src="js/season-setup.js?v=1.1.0-release"></script>
+    <script src="js/view-switcher.js"></script>
+    <script src="js/history.js"></script>
+    <dialog class="journal-editor" aria-label="Notebook editor">
+      <header class="book-header">
+        <button type="button" class="book-exit">‹ Notebooks</button>
+        <input class="book-name" aria-label="Notebook name" placeholder="Untitled notebook" maxlength="120">
+        <span class="book-status" role="status"></span>
+        <button type="button" class="book-save">Save</button>
+      </header>
+      <div class="book-layout">
+        <aside class="book-index">
+          <div class="index-heading"><h2>Pages</h2><button type="button" class="page-add">+ Page</button></div>
+          <input class="page-search" type="text" aria-label="Search pages" placeholder="Search pages…">
+          <nav class="page-list" aria-label="Pages"></nav>
+          <button type="button" class="page-import">↑ Import .md</button>
+          <input hidden type="file" class="page-file" accept=".md,.markdown,text/markdown">
+          <button type="button" class="index-done">Back to page</button>
+        </aside>
+        <section class="book-paper">
+          <div class="page-nav">
+            <button type="button" class="index-toggle" aria-label="Show pages">☰</button>
+            <button type="button" class="page-prev" aria-label="Previous page">‹</button>
+            <select class="page-jump" aria-label="Go to page"></select>
+            <button type="button" class="page-next" aria-label="Next page">›</button>
+            <button type="button" class="page-add">+ Page</button>
+            <button type="button" class="page-remove" aria-label="Delete page"><img width="18" height="18" alt="" src="img/trash_icon.svg"></button>
+          </div>
+          <input class="page-title" aria-label="Page title" placeholder="Untitled page" maxlength="160">
+          <div class="book-toolbar">
+            <div class="book-tools" role="group" aria-label="Markdown formatting"></div>
+            <div class="book-modes" role="group" aria-label="Page view">
+              <button type="button" data-mode="write">Write</button>
+              <button type="button" data-mode="live">Live</button>
+              <button type="button" data-mode="read">Read</button>
+            </div>
+          </div>
+          <div class="book-canvas">
+            <textarea class="page-source" aria-label="Markdown text" placeholder="Write here…"></textarea>
+            <div class="page-live" role="textbox" aria-label="Live Markdown" aria-multiline="true" contenteditable="true"></div>
+            <article class="page-preview" aria-label="Formatted page"></article>
+          </div>
+          <footer><span class="page-count"></span><button class="page-export" type="button">Download .md</button></footer>
+        </section>
+      </div>
+    </dialog>
+    <dialog class="planner-modal" aria-labelledby="planner-title"></dialog>
+    <script src="js/planner-store.js"></script>
+    <script src="js/habits.js"></script>
+    <script src="js/reminders.js"></script>
+    <script src="js/journal-live.js"></script>
+    <script src="js/journal.js"></script>
+    <script src="js/planner.js?v=1.1.0-esc"></script>
+    <script src="js/main.js?v=1.1.0-esc"></script>
+    <script src="js/season-saves.js?v=1.1.0-release"></script>
   </body>
 </html>

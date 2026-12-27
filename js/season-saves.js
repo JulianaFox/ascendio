@@ -71,7 +71,7 @@ function openSeasonSaveDialog(canExport) {
   importForm.reset();
   importChoice.classList.add("hidden");
   saveStatus.textContent = "";
-  saveDialog.showModal();
+  showActionDialog(saveDialog, saveDialog.querySelector(".history-close"));
 }
 
 homeSaveSeason.addEventListener("click", () => openSeasonSaveDialog(true));

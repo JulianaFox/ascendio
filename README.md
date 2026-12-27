@@ -2,7 +2,14 @@
 
 Ascendio is a **rank-based productivity game for personal growth**. Give yourself a season, pick a few goals, and see how far you can climb toward Omega. 🌌 You choose the rewards, too. A cup of hot cocoa for finishing your first chapter? ☕
 
-**New in [1.1.0](VERSION.md)** 💜 Plan tasks and goals in Mindspace, check in on daily habits, keep a journal, and choose a whole new look for your ranks.
+**New in [1.1.1](VERSION.md)** 💜
+
+- **Keyboard shortcuts.** In Mindspace and Personal, press ← or → to switch sections. Focus the section name and press Enter or Space to open the menu. Browse with ↑ and ↓, press Enter or Space to choose, or Esc to cancel.
+- **Mobile fixes.** Date and time filters fit small screens, empty iOS filters show examples, and season confirmations wait for you to tap before opening the keyboard.
+- **Starry skies.** Starborn now comes right before Omega in Valor. Starborn and Cosmo share a midnight-blue sky with drifting four-pointed stars.
+- **Design tweaks.** Omega Deep Blue has darker XP text, Vanguard gets more room on large screens, and reward artwork and section icons preload when you open an active season.
+
+**New in 1.1.0** 💜 Plan tasks and goals in Mindspace, check in on daily habits, keep a journal, and choose a whole new look for your ranks.
 
 ## 🚀 Try it
 
@@ -22,7 +29,7 @@ With the default settings, **Advanced Ranks unlock at 4,500 XP** and **Omega at 
 Pick a **Design theme** in the Rank Editor and watch your Roadmap preview come to life.
 
 - 🌸 **Enchanted** — Sprout → Blossom → Adventuress → Foxie → Enthusiast → Cosmo → **Omega Love**
-- 🛡️ **Valor** — Scout → Squire → Vanguard → Fenrir → Starborn → Ascendant → **Omega Deep Blue**
+- 🛡️ **Valor** — Scout → Squire → Vanguard → Fenrir → Ascendant → Starborn → **Omega Deep Blue**
 - 🛠️ **Custom** starts with six ranks named First through Sixth and **Omega Legacy**. Choose or upload an emblem for each of the six ranks, or give any of them a built-in design.
 
 Love Enchanted but want Fenrir as your fourth rank? Pick rank four and choose **Appearance → Rank design → Valor**. You can mix themes, change Omega separately, or customize individual names, colors, emblems, backgrounds, and animated patterns.
@@ -48,7 +55,7 @@ Your backup includes your season, history, notes, planner, notebooks, and the cu
 
 To restore a backup, choose **Load profile data** during setup or open the same menu in **Manage**. Loading replaces your season, history, and notes. For tasks, goals, habits, reminders, and notebooks, you can keep your local data, replace it, or merge both copies. Local records win on conflicts.
 
-## 💜 A little backstory
+## 💞 A little backstory
 
 I started Ascendio as a personal project in 2024. In 2026, I came back to give the ranks a softer look and make each season easier to shape around your own goals. 🌱
 

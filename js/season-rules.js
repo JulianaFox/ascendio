@@ -3,6 +3,26 @@ const zeroRank = {
   icon: "zero_rank.png",
   theme: {},
 };
+const starlightLabelEdge = "#0075bb";
+const starlightAppearance = {
+  labelShadow: starlightLabelEdge,
+  labelOutline: starlightLabelEdge,
+  theme: { glow: "#123b83", base: "#020617", ink: "#0d225b", accent: "#2562df", fill: "#69ebff" },
+  buttonFill: "#93caff",
+  pattern: { sprite: "starborn_sparks.svg", spacing: 192, size: .84, opacity: .63, speed: 7 },
+};
+
+function customRankPattern(sprite, base) {
+  if (!sprite) return null;
+  const stars = starlightAppearance.pattern;
+  if (sprite === stars.sprite) return { ...stars };
+  if (base.sprite === stars.sprite || (base.size === stars.size && base.spacing === stars.spacing &&
+      base.opacity === stars.opacity && base.speed === stars.speed)) {
+    return { sprite, spacing: 132, opacity: .14, speed: 11 };
+  }
+  return { ...base, sprite };
+}
+
 const defaultRanks = [
   {
     name: "Sprout",
@@ -43,8 +63,7 @@ const defaultRanks = [
     name: "Cosmo",
     icon: "cosmo_rank.png",
     labelFill: "#00EAFF",
-    theme: { glow: "#f1f9ff", base: "#b2baf0", ink: "#333d78", accent: "#817bd8", fill: "#9edaf5" },
-    pattern: { sprite: "starship_icon.png", spacing: 132, opacity: .14, speed: 11 },
+    ...starlightAppearance,
   },
   {
     name: "Omega",
@@ -84,20 +103,19 @@ const valorRanks = [
     pattern: { sprite: "trophy_icon.svg", spacing: 124, opacity: .14, speed: 14 },
   },
   {
-    name: "Starborn",
-    icon: "starborn_icon.png",
-    labelFill: "#00E4FF",
-    theme: { glow: "#eee5ff", base: "#6754a2", ink: "#24184e", accent: "#7443cc", fill: "#69ebff" },
-    pattern: { sprite: "fire_icon.png", spacing: 128, opacity: .16, speed: 13 },
-  },
-  {
     name: "Ascendant",
     icon: "ascendant_rank.png",
     labelFill: "#FFFF00",
     theme: { glow: "#fffbe0", base: "#d7a449", ink: "#432a14", accent: "#c46918", fill: "#fff481" },
     pattern: { sprite: "crown_icon.svg", spacing: 132, opacity: .13, speed: 11 },
   },
-].map((rank) => ({ ...rank, labelOutline: "#000000" }));
+  {
+    name: "Starborn",
+    icon: "starborn_icon.png",
+    labelFill: "#00E4FF",
+    ...starlightAppearance,
+  },
+].map((rank) => ({ labelOutline: "#000000", ...rank }));
 const lockedRank = {
   icon: "cloud_closed.png",
   theme: { glow: "#f0edfa", base: "#cbc2e1", ink: "#47385c", accent: "#9685ad" },
@@ -141,11 +159,13 @@ const omegaThemes = {
     buttonFill: "#ffffff",
     buttonEdge: "#00a3ff",
     buttonInk: "#00a3ff",
+    scoreInk: "#effaff",
     pattern: { ...defaultRanks[omegaRank].pattern, sprite: "rawr_icon.png", size: .29 },
   },
   deepBlue: { ...omegaAppearance("omega_deep _blue.png", "#00fffa", "#a5c9fa", "#364f9a", "#1d2b5b", "#1d2b5b"),
-    buttonFill: "#83c8f1"
-   },
+    buttonFill: "#83c8f1",
+    scoreInk: "#0d1d56",
+  },
   marine: omegaAppearance("omega_golden_blue.png", "#0bb2ff", "#dbfff8", "#61b5bf", "#1b465e", "#1b465e"),
   rose: omegaAppearance("omega_golden_pink.png", "#FE109E", "#fff0d7", "#d788b7", "#693452", "#d27eb5"),
   love: defaultRanks[omegaRank],
@@ -435,6 +455,8 @@ function paintRankAppearance(target, appearance, name = appearance.name) {
   if (icon.getAttribute("src") !== src) icon.src = src;
   setShadowText(label, name);
   target.dataset.rankLabelStyle = appearance.labelStyle ?? "classic";
+  label.classList.toggle("starlight-depth", target.dataset.rankLabelStyle === "classic" &&
+    !appearance.backgroundSprite && [defaultRanks[5].icon, valorRanks[5].icon].includes(appearance.icon));
   const outlineEnabled = appearance.roadmapTitleOutlineEnabled ?? !Object.hasOwn(appearance, "backgroundSprite");
   target.toggleAttribute("data-roadmap-outline-hidden", !outlineEnabled);
 

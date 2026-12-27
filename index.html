@@ -6,8 +6,8 @@
     <link rel="shortcut icon" href="branding/favicon.png" type="image/x-icon" />
     <link rel="preload" href="fonts/NotoSans.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="fonts/LilitaOne.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="stylesheet" href="css/style.css?v=1.1.0-shadows" />
-    <link rel="stylesheet" href="css/planner.css?v=1.1.0-reset" />
+    <link rel="stylesheet" href="css/style.css?v=1.1.1-starlight-005173" />
+    <link rel="stylesheet" href="css/planner.css?v=1.1.1" />
     <link rel="stylesheet" href="css/journal.css?v=1.1.0-noto" />
     <title>Ascendio</title>
     <!-- Productivity mastery -->
@@ -110,7 +110,6 @@
                 class="history-close"
                 type="submit"
                 aria-label="Close History"
-                autofocus
               >
                 ×
               </button>
@@ -141,7 +140,7 @@
           <label><span id="confirmation-label"></span><input id="confirmation" autocomplete="off" spellcheck="false"></label>
           <p class="reset-status" role="status"></p>
           <div class="reset-actions">
-            <button type="submit" autofocus>Cancel</button>
+            <button type="submit">Cancel</button>
             <button class="reset-confirm raised-button" type="button">
               Reset progress
             </button>
@@ -324,7 +323,7 @@
         <!-- <h1 id="season-setup-title">Create a season</h1> -->
         <h1 id="season-setup-title"><img class="setup-logo" src="branding/ascendio.png" width="507" height="416" alt="Ascendio"></h1>
         <p class="setup-intro">Set your goals, design your ranks and choose what to celebrate.</p>
-        <p class="setup-version">Version 1.1.0</p>
+        <p class="setup-version">Version 1.1.1</p>
         <button class="setup-home hidden" type="button">Back to Home</button>
       </header>
       <form class="setup-form" novalidate>
@@ -386,7 +385,7 @@
     </main>
     <dialog class="season-save-dialog" id="season-save-dialog" aria-labelledby="season-save-title">
       <div class="season-save-panel">
-        <form class="season-save-close" method="dialog"><button class="history-close" type="submit" aria-label="Close" autofocus>×</button></form>
+        <form class="season-save-close" method="dialog"><button class="history-close" type="submit" aria-label="Close">×</button></form>
         <h2 id="season-save-title">Save &amp; Load profile data</h2>
         <form class="season-export-form">
           <label>File name<input name="filename" type="text" maxlength="100" required></label>
@@ -416,7 +415,7 @@
           <div><strong>Promotion reward</strong><p class="roadmap-promotion-description"></p></div>
         </div>
         <form method="dialog">
-          <button class="raised-button" type="submit" autofocus>Continue</button>
+          <button class="raised-button" type="submit">Continue</button>
         </form>
       </div>
     </dialog>
@@ -444,12 +443,12 @@
         <span class="marker"><span class="marker-xp"></span></span>
       </div>
     </template>
-    <script src="js/sprites.js?v=1.1.0-mobile"></script>
-    <script src="js/season-rules.js?v=1.1.0-shadows"></script>
+    <script src="js/sprites.js?v=1.1.1-night-sky"></script>
+    <script src="js/season-rules.js?v=1.1.1-starlight-depth"></script>
     <script src="js/canvas.js"></script>
-    <script src="js/season-setup.js?v=1.1.0-release"></script>
-    <script src="js/view-switcher.js?v=1.1.0-mobile"></script>
-    <script src="js/history.js"></script>
+    <script src="js/season-setup.js?v=1.1.1-patterns"></script>
+    <script src="js/view-switcher.js?v=1.1.1-menu"></script>
+    <script src="js/history.js?v=1.1.1"></script>
     <dialog class="journal-editor" aria-label="Notebook editor">
       <header class="book-header">
         <button type="button" class="book-exit">‹ Notebooks</button>
@@ -496,11 +495,11 @@
     <dialog class="planner-modal" aria-labelledby="planner-title"></dialog>
     <script src="js/planner-store.js"></script>
     <script src="js/habits.js"></script>
-    <script src="js/reminders.js"></script>
+    <script src="js/reminders.js?v=1.1.1"></script>
     <script src="js/journal-live.js"></script>
     <script src="js/journal.js"></script>
-    <script src="js/planner.js?v=1.1.0-mobile"></script>
-    <script src="js/main.js?v=1.1.0-shadows"></script>
-    <script src="js/season-saves.js?v=1.1.0-release"></script>
+    <script src="js/planner.js?v=1.1.1"></script>
+    <script src="js/main.js?v=1.1.1-patterns"></script>
+    <script src="js/season-saves.js?v=1.1.1"></script>
   </body>
 </html>

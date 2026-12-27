@@ -36,8 +36,12 @@
   box-sizing: border-box;
   margin: 0;
 }
-body {
-  overflow-x: hidden;
+html {
+  overflow-x: clip;
+  -webkit-text-size-adjust: 100%;
+}
+dialog h2[autofocus]:focus {
+  outline: none;
 }
 img {
   -webkit-user-drag: none;
@@ -48,8 +52,14 @@ button {
   border: none;
 }
 input {
-  outline: none;
   border: none;
+}
+:focus-visible {
+  outline: 2px solid #6540a0;
+  outline-offset: 2px;
+}
+.new-item:focus-visible {
+  outline-offset: 5px;
 }
 input[type="checkbox"] {
   cursor: pointer;
@@ -692,8 +702,9 @@ canvas {
   color: var(--switcher-options-ink, var(--switcher-panel));
   font-weight: 750;
 }
+.personal-header .view-switcher button:focus-visible,
 .view-switcher-options button[aria-current="true"]:focus-visible {
-  outline-color: var(--switcher-options-ink, var(--switcher-panel));
+  outline-color: #6540a0;
 }
 .view-switcher button:active {
   background: var(--switcher-pressed);
@@ -1025,9 +1036,6 @@ canvas {
   background: #fff;
   color: var(--switcher-bar);
   box-shadow: inset 0 0 0 1px #10101026;
-}
-.personal-header .view-switcher-bar button:focus-visible {
-  outline-color: var(--switcher-bar);
 }
 .personal-header .view-switcher-toggle {
   font-size: .875rem;
@@ -1516,12 +1524,32 @@ canvas {
 
 [data-rank-label-style="classic"] .roadmap-rank-name {
   --rank-label-fill: var(--roadmap-name-fill, #fffafb);
-  --rank-label-shadow: var(--roadmap-name-outline, #382642);
+  --rank-label-outline: var(--roadmap-name-outline, #382642);
+  --rank-label-shadow: var(--roadmap-name-shadow, var(--rank-label-outline));
 }
 
 [data-rank-label-style="custom"] .roadmap-rank-name {
   --rank-label-fill: var(--roadmap-name-fill, #fffafb);
   --rank-label-outline: var(--roadmap-name-outline, #000);
+}
+
+.roadmap-rank-name.starlight-depth {
+  position: relative;
+  isolation: isolate;
+  -webkit-text-stroke: .09em #005173;
+  text-shadow: none;
+}
+
+.roadmap-rank-name.starlight-depth::before {
+  content: attr(data-shadow-text) / "";
+  position: absolute;
+  inset: .12em 0 auto;
+  padding: inherit;
+  z-index: -1;
+  pointer-events: none;
+  color: var(--rank-label-shadow);
+  -webkit-text-stroke: .09em currentColor;
+  text-shadow: 0 -.04em currentColor, 0 -.08em currentColor;
 }
 
 .season-setup {

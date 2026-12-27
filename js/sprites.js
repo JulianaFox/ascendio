@@ -7,7 +7,7 @@ const builtInPatterns = [
   ["wing_icon.png", "Wing"], ["omega_icon.png", "Omega"],
   ["map_icon.svg", "Map"], ["squire_icon.svg", "Squire"],
   ["trophy_icon.svg", "Trophy"], ["crown_icon.svg", "Crown"],
-  ["tools_icon.svg", "Tools"],
+  ["tools_icon.svg", "Tools"], ["starborn_sparks.svg", "Starlight"],
 ];
 const builtInEmblems = [
   ["star_rank.png", "Star"], ["zero_rank.png", "Zero"],
@@ -16,7 +16,7 @@ const builtInEmblems = [
   ["enthusiast_rank.png", "Enthusiast"], ["cosmo_rank.png", "Cosmo"],
   ["scout_rank.png", "Scout"], ["squire_rank.png", "Squire"],
   ["vanguard_icon.png", "Vanguard"], ["fenrir_icon.png", "Fenrir"],
-  ["starborn_icon.png", "Starborn"], ["ascendant_rank.png", "Ascendant"],
+  ["ascendant_rank.png", "Ascendant"], ["starborn_icon.png", "Starborn"],
 ];
 const rankArtworkFiles = new Set([
   ...builtInEmblems.map(([file]) => file),
@@ -150,7 +150,7 @@ async function preloadMindspaceIcon(key) {
 
 function preloadSeasonRanks(ranks) {
   const references = ranks.flatMap((rank) => [rank.icon, rank.backgroundSprite, rank.pattern?.sprite]);
-  references.push("cloud_closed.png", "star_rank.png");
+  references.push("cloud_closed.png", "star_rank.png", "present_power.png", "graduated.svg");
   for (const reference of references) {
     const source = spriteSource(reference);
     if (!source || preloadedRankImages.has(source)) continue;

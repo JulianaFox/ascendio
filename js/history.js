@@ -45,7 +45,7 @@ function mountHistory(trigger, dialog, getEntries) {
       return new Option(`Page (${number})`, String(number));
     }));
     pageTotal.textContent = `of ${pageCount}`;
-    dialog.showModal();
+    showActionDialog(dialog, dialog.querySelector(".history-close"));
     renderPage(pageCount);
   });
 

@@ -1,3 +1,14 @@
+function updateFilterHints(...inputs) {
+  if (!CSS.supports("-webkit-touch-callout", "none")) return;
+  const now = new Date();
+  for (const input of inputs) {
+    const label = input.parentElement;
+    if (input.value) delete label.dataset.hint;
+    else label.dataset.hint = input.type === "date" ? now.toLocaleDateString() :
+      now.toLocaleTimeString([], {hour:"2-digit", minute:"2-digit"});
+  }
+}
+
 function closeOnBackdrop(dialog) {
   function outside(event) {
     const box = dialog.getBoundingClientRect();
@@ -549,6 +560,7 @@ const planner = (() => {
     const none = field(controls,"No deadline","checkbox",f.none);
     const include = key === "tasks" && field(controls,"Include goal tasks","checkbox",f.include);
     const draw = () => {
+      updateFilterHints(date);
       Object.assign(f,{q:search.value,group:group?.value || "",date:date.value,status:status.value,time:time.value,none:none.checked,include:include.checked});
       results.replaceChildren();
       for (const item of [...items].sort((a,b) => b.createdAt - a.createdAt)) {

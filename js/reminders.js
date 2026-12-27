@@ -106,6 +106,7 @@ function createReminderPanel({el,button,field,dialog,commit,uid,localDate}) {
     return row;
   }
   function draw() {
+    updateFilterHints(date,from,to);
     list.replaceChildren(...items.filter(matches).map(card));
     if (!list.childElementCount) list.append(el("p","No matching reminders.","hub-empty"));
   }

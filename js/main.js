@@ -3,9 +3,24 @@ const data = savedSeason.data;
 const config = data?.config;
 const rankDivisions = config?.thresholds;
 const rankThresholds = rankDivisions?.map(([xp]) => xp);
-const roadmapRanks = config?.ranks.map((rank, index) =>
-  index === omegaRank && rank.icon === omegaThemes.legacy.icon ? omegaThemes.legacy : rank,
-);
+function roadmapAppearances(ranks) {
+  const isPreset = (rank, icon) => rank.icon === icon && rank.labelStyle !== "custom" && !rank.backgroundSprite;
+  const result = ranks.map((rank, index) => {
+    if (index === omegaRank && rank.icon === omegaThemes.legacy.icon) return omegaThemes.legacy;
+    if (rank.labelStyle === "custom" && rank.pattern) {
+      return { ...rank, pattern: customRankPattern(rank.pattern.sprite, rank.pattern) };
+    }
+    if (isPreset(rank, "starborn_icon.png") || isPreset(rank, "cosmo_rank.png")) {
+      return { ...rank, ...starlightAppearance };
+    }
+    return rank;
+  });
+  if (isPreset(result[4], "starborn_icon.png") && isPreset(result[5], "ascendant_rank.png")) {
+    [result[4], result[5]] = [result[5], result[4]];
+  }
+  return result;
+}
+const roadmapRanks = config && roadmapAppearances(config.ranks);
 const roadmapRewards = config ? seasonRewards(config) : [];
 let resetting = false;
 const mindspaceLink = document.querySelector(".mindspace-link");
@@ -143,6 +158,15 @@ function positionManage() {
 }
 manage.addEventListener("beforetoggle", positionManage);
 window.addEventListener("resize", positionManage);
+function showActionDialog(dialog, desktopTarget) {
+  const touch = matchMedia("(pointer: coarse)").matches;
+  const heading = dialog.querySelector("h2");
+  heading.tabIndex = -1;
+  heading.autofocus = touch;
+  desktopTarget.autofocus = !touch;
+  dialog.showModal();
+}
+
 function confirmSeasonAction(early) {
   ending = early;
   resetStatus.textContent = "";
@@ -156,8 +180,7 @@ function confirmSeasonAction(early) {
   resetConfirm.textContent = "Confirm";
   resetConfirm.disabled = true;
   confirmation.oninput = () => resetConfirm.disabled = confirmation.value !== phrase;
-  resetDialog.showModal();
-  confirmation.focus();
+  showActionDialog(resetDialog, confirmation);
 }
 resetTrigger.onclick = () => confirmSeasonAction(false);
 endSeason.onclick = () => confirmSeasonAction(true);
@@ -533,7 +556,8 @@ function renderRoadmap() {
   const rank = roadmapRanks[viewedRank] ?? zeroRank;
   const appearance = advancedLocked || (omegaLocked && !omegaRevealed) ? lockedRank : rank;
   roadmapProgress.toggleAttribute("data-rank-locked", rankLocked);
-  roadmapPage.style.setProperty("--roadmap-score-ink", rank === omegaThemes.legacy ? "#effaff" : "");
+  const omegaTheme = omegaCurrent && Object.values(omegaThemes).find(theme => theme.icon === rank.icon);
+  roadmapPage.style.setProperty("--roadmap-score-ink", omegaTheme?.scoreInk ?? "");
   const rankName = advancedLocked ? "Advanced ranks" : rank.name;
   paintRankAppearance(roadmapPage, appearance, rankName);
   setRoadmapPattern(appearance.pattern ?? null);
@@ -635,13 +659,22 @@ leagueView.forEach((button, index) => {
 
 document.addEventListener("keydown", (event) => {
   if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
-  if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
-  if (roadmapPage.classList.contains("hidden") || roadmapReward.open || !data.newSeason) return;
+  if (event.defaultPrevented || event.isComposing || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
   if (event.target instanceof HTMLElement &&
     (event.target.isContentEditable || event.target.matches("input, textarea, select"))) return;
 
+  const previous = event.key === "ArrowLeft";
+  if (!PAGES[1].classList.contains("hidden")) {
+    if (document.querySelector("dialog[open]:not(.personal-dialog)")) return;
+    const switcher = personalDialog.open ? personalSwitcher : mindspaceSwitcher;
+    event.preventDefault();
+    (previous ? switcher.previous : switcher.next).click();
+    switcher.toggle.focus({ preventScroll: true });
+    return;
+  }
+  if (roadmapPage.classList.contains("hidden") || roadmapReward.open || !data.newSeason) return;
   event.preventDefault();
-  leagueView[event.key === "ArrowLeft" ? 0 : 1].click();
+  leagueView[previous ? 0 : 1].click();
 });
 
 async function showPendingRewards(season) {
@@ -699,6 +732,13 @@ function refitVisibleText() {
 }
 
 window.addEventListener("resize", refitVisibleText);
+matchMedia("(orientation: portrait)").addEventListener("change", () => {
+  requestAnimationFrame(() => {
+    if (window.scrollX && (window.visualViewport?.scale ?? 1) === 1) {
+      window.scrollTo({ left: 0, top: window.scrollY, behavior: "instant" });
+    }
+  });
+});
 document.fonts.addEventListener("loadingdone", refitVisibleText);
 
 function showRoadmapReward(reward, review = false) {
@@ -720,7 +760,7 @@ function showRoadmapReward(reward, review = false) {
   rewardContinue.textContent = review ? "Close" : promotion ? "Continue the season" : "Continue";
   return new Promise((resolve) => {
     roadmapReward.addEventListener("close", resolve, { once: true });
-    roadmapReward.showModal();
+    showActionDialog(roadmapReward, rewardContinue);
     fitRewardScene();
     roadmapReward.scrollTop = 0;
   });

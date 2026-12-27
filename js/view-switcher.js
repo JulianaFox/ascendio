@@ -78,6 +78,7 @@ function mountViewSwitcher(scope, label, panels, savedView, onSelect) {
   }
 
   function close() {
+    if (options.contains(document.activeElement)) toggle.focus({ preventScroll: true });
     if (options.matches(":popover-open")) options.hidePopover();
     toggle.setAttribute("aria-expanded", "false");
   }
@@ -92,7 +93,7 @@ function mountViewSwitcher(scope, label, panels, savedView, onSelect) {
     options.style.top = `${bottom}px`;
   }
 
-  toggle.addEventListener("click", () => {
+  toggle.addEventListener("click", (event) => {
     if (toggle.getAttribute("aria-expanded") === "true") {
       close();
       return;
@@ -100,7 +101,8 @@ function mountViewSwitcher(scope, label, panels, savedView, onSelect) {
     options.showPopover();
     positionOptions();
     toggle.setAttribute("aria-expanded", "true");
-    toggle.focus({ preventScroll: true });
+    if (event.detail === 0) views[selected].option.focus();
+    else toggle.focus({ preventScroll: true });
   });
   for (const [button, step] of [[previous, -1], [next, 1]]) {
     button.addEventListener("click", () => {
@@ -109,10 +111,19 @@ function mountViewSwitcher(scope, label, panels, savedView, onSelect) {
     });
   }
   switcher.addEventListener("keydown", (event) => {
-    if (event.key !== "Escape" || toggle.getAttribute("aria-expanded") !== "true") return;
+    if (!options.matches(":popover-open") || event.defaultPrevented || event.isComposing) return;
+    if (event.key === "Escape") {
+      event.preventDefault();
+      close();
+      return;
+    }
+    if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    if (event.key !== "ArrowUp" && event.key !== "ArrowDown") return;
     event.preventDefault();
-    toggle.focus({ preventScroll: true });
-    close();
+    const focused = views.findIndex(view => view.option === event.target);
+    const index = focused < 0 ? selected : focused;
+    const step = event.key === "ArrowDown" ? 1 : -1;
+    views[(index + step + views.length) % views.length].option.focus();
   });
   switcher.addEventListener("focusout", ({ relatedTarget }) => {
     if (relatedTarget && !switcher.contains(relatedTarget)) close();
@@ -124,5 +135,5 @@ function mountViewSwitcher(scope, label, panels, savedView, onSelect) {
   window.addEventListener("scroll", positionOptions, { capture: true, passive: true });
 
   restore(savedView);
-  return { close, toggle, restore, setPending };
+  return { close, toggle, previous, next, restore, setPending };
 }

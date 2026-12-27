@@ -151,7 +151,32 @@
 }
 .plan-controls label:has(input[type=date]) { display:block; flex:1.35 1 11.5rem; min-width:min(100%,11rem); }
 
-.plan-controls input[type=date] { margin-top:5px; }
+:is(.planner-modal,.plan-controls) input:is([type=date],[type=time],[type=datetime-local]) {
+  box-sizing:border-box;
+  max-width:100%;
+  min-inline-size:0;
+  -webkit-appearance:none;
+  appearance:none;
+  min-height:44px;
+}
+.plan-controls input[type=date] { display:block; margin-top:5px; }
+@supports (-webkit-touch-callout:none) {
+  .plan-controls label[data-hint] { position:relative; }
+  .plan-controls label[data-hint]:not(:focus-within)::after {
+    content:attr(data-hint);
+    position:absolute;
+    inset:auto 4px 0;
+    line-height:44px;
+    text-align:center;
+    font-weight:400;
+    color:#746987;
+    pointer-events:none;
+  }
+}
+@media (max-width:480px) {
+  .plan-controls label:has(input[type=date]) { flex-basis:100%; }
+  .plan-controls label.check { flex-basis:auto; }
+}
 .plan-card { gap:10px; }
 .plan-card p { white-space:pre-wrap; }
 .plan-card progress { width:100%; accent-color:#9360db; }
@@ -411,6 +436,10 @@
   .home-actions .reminder-trigger { padding:8px; gap:4px; }
   .reminder-trigger span { display:none; }
 }
+@media (pointer:coarse) {
+  .reminder-manager { margin-block:13px auto; }
+  .reminder-manager .fields { overscroll-behavior:contain; }
+}
 .reminder-manager .goal-icon { margin-right:10px; }
 .reminder-manager .plan-controls label { flex:1 1 8rem; }
 .reminder-manager .plan-controls label:has(input[type=date]) { flex-basis:11rem; }
@@ -482,7 +511,7 @@
   .reminder-manager form { padding-block:13px; gap:13px; }
 }
 @media(max-width:480px) {
-  .reminder-manager .plan-controls { gap:10px; }
-  .reminder-manager .plan-controls label:has(input[type=time]) { flex-basis:6rem; }
+  .reminder-manager .plan-controls { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .reminder-manager .plan-controls label:has(input[type=date]) { grid-column:1/-1; }
   .reminder-manager .plan-controls input[type=time] { padding-inline:3px; }
 }

@@ -455,8 +455,10 @@ function paintRankAppearance(target, appearance, name = appearance.name) {
   if (icon.getAttribute("src") !== src) icon.src = src;
   setShadowText(label, name);
   target.dataset.rankLabelStyle = appearance.labelStyle ?? "classic";
-  label.classList.toggle("starlight-depth", target.dataset.rankLabelStyle === "classic" &&
-    !appearance.backgroundSprite && [defaultRanks[5].icon, valorRanks[5].icon].includes(appearance.icon));
+  const starlight = target.dataset.rankLabelStyle !== "custom" && !appearance.backgroundSprite &&
+    [defaultRanks[5].icon, valorRanks[5].icon].includes(appearance.icon);
+  target.toggleAttribute("data-starlight", starlight);
+  label.classList.toggle("starlight-depth", starlight && target.dataset.rankLabelStyle === "classic");
   const outlineEnabled = appearance.roadmapTitleOutlineEnabled ?? !Object.hasOwn(appearance, "backgroundSprite");
   target.toggleAttribute("data-roadmap-outline-hidden", !outlineEnabled);
 

@@ -134,7 +134,9 @@ const planner = (() => {
       });
       if (state.events.length) {
         const seen = new Set(data.journal.map(e => e.eventId));
-        for (const event of state.events.sort((a,b) => a.entry.createdAt - b.entry.createdAt)) {
+        state.events.sort((a,b) => a.entry.createdAt - b.entry.createdAt ||
+          Number(!!a.habitReward) - Number(!!b.habitReward));
+        for (const event of state.events) {
           if (seen.has(event.id)) continue;
           let delta = event.delta;
           if (delta && event.task) {

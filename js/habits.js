@@ -46,7 +46,7 @@ function createHabitPanel({el,button,field,dialog,commit,uid,live,boundedXP,limi
     const time = answer === "Overdue" ? due + habitDay : now;
     const delta = live(time) ? (answer === "Done" ? h.gain : -h.loss) : 0;
     const entry = {eventId:id,title:habitHistoryTitle(h.title,answer),description:stamp(due),createdAt:time};
-    s.events.push({id,entry,task:true,delta});
+    s.events.push({id,entry,task:true,delta,habitReward:answer === "Done"});
     h.answered = due;
     if (answer === "Overdue") h.missed = {id,due};
   }

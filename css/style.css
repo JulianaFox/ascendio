@@ -304,6 +304,7 @@ canvas {
   cursor: pointer;
 }
 .history-trigger {
+  appearance: none;
   --button-ink: #694214;
   --button-edge: #815217;
   --button-fill: linear-gradient(#ffe667, #ffc52f);
@@ -312,7 +313,7 @@ canvas {
   display: flex;
   align-items: center;
   gap: 9px;
-  padding: 0 17px;
+  padding: 0 17px var(--button-rim);
   font-size: 1rem;
 }
 .history-trigger:hover {
@@ -324,9 +325,6 @@ canvas {
 }
 :is(.history-trigger,.manage-trigger) > img {
   filter: drop-shadow(0 1px 1px var(--button-ink));
-}
-.history-trigger > img {
-  transform: translateY(2px);
 }
 .reset-confirm {
   --button-edge: #7e203a;
@@ -378,7 +376,7 @@ canvas {
   .home-actions { padding-inline: 8px; gap: 4px; }
   .home-actions button { padding-inline: 7px; font-size: .78rem; gap: 4px; }
   .manage-trigger > img { width: 16px; height: 16px; }
-  .history-trigger > img { width: 18px; height: 18px; transform: translateY(1px); }
+  .history-trigger > img { width: 18px; height: 18px; }
 }
 .reset-confirm {
   --button-depth: 4px;
@@ -2379,6 +2377,7 @@ canvas {
 }
 
 .roadmap-current-rank {
+  appearance: none;
   display: flex;
   align-items: center;
   gap: 7px;
@@ -2399,6 +2398,11 @@ canvas {
 .roadmap-current-rank img {
   flex: none;
   object-fit: contain;
+}
+
+/* The glow above these Omega emblems adds extra space inside the PNG. */
+.roadmap-current-rank img:is([src*="omega_deep"], [src*="omega_legacy"], [src*="omega_golden"]) {
+  object-position: center top;
 }
 
 .roadmap-current-rank span {
@@ -2492,6 +2496,10 @@ button.roadmap-gift:focus-visible {
   left: var(--current);
   right: calc(100% - var(--peak));
   background: repeating-linear-gradient(135deg, #67547558 0 4px, #6754753d 4px 8px);
+}
+
+[data-starlight] .progressBar > .lost {
+  background: repeating-linear-gradient(135deg, #d5d4ff52 0 4px, #d5d4ff75 4px 8px);
 }
 
 .markersArea {

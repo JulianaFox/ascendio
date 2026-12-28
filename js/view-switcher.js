@@ -125,6 +125,10 @@ function mountViewSwitcher(scope, label, panels, savedView, onSelect) {
     const step = event.key === "ArrowDown" ? 1 : -1;
     views[(index + step + views.length) % views.length].option.focus();
   });
+  // WebKit can focus the parent dialog on mousedown and dismiss the menu before click.
+  options.addEventListener("mousedown", (event) => {
+    if (event.button === 0 && event.target.closest("button")) event.preventDefault();
+  });
   switcher.addEventListener("focusout", ({ relatedTarget }) => {
     if (relatedTarget && !switcher.contains(relatedTarget)) close();
   });
